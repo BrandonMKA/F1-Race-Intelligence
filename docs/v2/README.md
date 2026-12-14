@@ -5,3 +5,5 @@ Start here for the overhaul. This folder is the source of truth for future contr
 - [Roadmap](ROADMAP.md): ordered work packages, gates and progress.
 - [Runbook](RUNBOOK.md): operations, cost controls and recovery.
 Read these before implementing each package. Update the roadmap and relevant decisions after each verified milestone. The baseline is proposed, not a claim of implemented functionality.
+
+- [Repository audit and migration assessment](REPOSITORY_AUDIT.md): existing capabilities, risks, reuse matrix and migration gates.
