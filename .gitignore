@@ -20,6 +20,8 @@ frontend/.env.*
 cache/
 
 # Generated data
+local-data/
+generated/
 data/raw/
 data/processed/
 

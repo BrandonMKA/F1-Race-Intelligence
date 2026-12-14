@@ -1,8 +1,41 @@
+import numpy as np
 import pandas as pd
 
 
 class DataValidationError(ValueError):
     """Raised when transformed data fails quality checks."""
+
+
+def _validate_number(
+    frame: pd.DataFrame,
+    column: str,
+    errors: list[str],
+    *,
+    minimum: int,
+    integer: bool = False,
+    nullable: bool = True,
+) -> None:
+    values = frame[column]
+    present = values.dropna()
+    numeric = pd.to_numeric(present, errors="coerce")
+    invalid = numeric.isna() | ~np.isfinite(numeric) | (numeric < minimum)
+    if integer:
+        invalid |= numeric.mod(1).ne(0)
+    if invalid.any() or (not nullable and values.isna().any()):
+        errors.append(f"Invalid values in {column}.")
+
+
+def _validate_identity(frame: pd.DataFrame, label: str, errors: list[str]) -> None:
+    for column in ("event_name", "session_name", "driver_code"):
+        values = frame[column].astype("string").str.strip()
+        if values.isna().any() or values.eq("").fillna(False).any():
+            errors.append(f"{label} contain missing {column} values.")
+    _validate_number(
+        frame, "season", errors, minimum=1950, integer=True, nullable=False
+    )
+    _validate_number(
+        frame, "round_number", errors, minimum=1, integer=True, nullable=False
+    )
 
 
 def validate_results(
@@ -20,8 +53,10 @@ def validate_results(
         "season",
         "round_number",
         "event_name",
+        "session_name",
         "driver_code",
         "finish_position",
+        "points",
     ]
 
     missing_columns = [
@@ -33,8 +68,7 @@ def validate_results(
 
         return errors
 
-    if results["driver_code"].isna().any():
-        errors.append("Results contain null driver codes.")
+    _validate_identity(results, "Results", errors)
 
     duplicate_count = results.duplicated(
         subset=[
@@ -48,13 +82,8 @@ def validate_results(
     if duplicate_count > 0:
         errors.append(f"Results contain {duplicate_count} duplicate driver records.")
 
-    valid_positions = results["finish_position"].dropna()
-
-    if (valid_positions <= 0).any():
-        errors.append("Results contain invalid finish positions.")
-
-    if (results["points"] < 0).any():
-        errors.append("Results contain negative points.")
+    _validate_number(results, "finish_position", errors, minimum=1, integer=True)
+    _validate_number(results, "points", errors, minimum=0, nullable=False)
 
     return errors
 
@@ -74,6 +103,7 @@ def validate_laps(
         "season",
         "round_number",
         "event_name",
+        "session_name",
         "driver_code",
         "lap_number",
         "lap_time_ms",
@@ -88,21 +118,12 @@ def validate_laps(
 
         return errors
 
-    if laps["driver_code"].isna().any():
-        errors.append("Laps contain null driver codes.")
+    _validate_identity(laps, "Laps", errors)
 
-    if laps["lap_number"].isna().any():
-        errors.append("Laps contain null lap numbers.")
-
-    valid_lap_numbers = laps["lap_number"].dropna()
-
-    if (valid_lap_numbers <= 0).any():
-        errors.append("Laps contain non-positive lap numbers.")
-
-    valid_lap_times = laps["lap_time_ms"].dropna()
-
-    if (valid_lap_times <= 0).any():
-        errors.append("Laps contain non-positive lap times.")
+    _validate_number(
+        laps, "lap_number", errors, minimum=1, integer=True, nullable=False
+    )
+    _validate_number(laps, "lap_time_ms", errors, minimum=1, integer=True)
 
     duplicate_count = laps.duplicated(
         subset=[

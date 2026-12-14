@@ -29,3 +29,27 @@ Review [repository audit](REPOSITORY_AUDIT.md), then 1.1 local foundation and of
 2026-12-14: Repository metadata and root requirements inspected; no full tree audit yet. Planning branch opened to preserve main. Architecture and feature scope proposed. No runtime, schedule or deployment verified.
 
 2026-12-14: WP 0.1 static inventory and migration assessment delivered in REPOSITORY_AUDIT.md. No runtime tests or production changes; review gate pending.
+
+- WP 1.2 migration foundation prepared; local verification pending. Commit only after phase 1 review and tests.
+
+
+### Phase 1 — Infrastructure Foundation
+
+Implementation delivered:
+- Independent offline testing.
+- Improved data validation.
+- Optional legacy PostgreSQL integration tests.
+- DuckDB migration foundation.
+- Local development and migration documentation.
+- CI dependency updates.
+
+Verified evidence:
+- 28 offline tests passed.
+- 2 legacy database tests deselected.
+- Frontend lint and production build passed.
+- Local legacy DuckDB snapshot created (21 MB).
+
+Known limitations:
+- Source-to-target migration parity requires reconciliation.
+- Starlette TestClient dependency deprecation warning.
+- Frontend bundle-size warning deferred to Phase 3.
