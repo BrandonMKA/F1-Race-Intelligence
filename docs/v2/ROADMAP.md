@@ -7,7 +7,8 @@ Use work packages rather than tiny steps. Each package ends with implementation,
 | 0.2 Design baseline | Requirements, architecture, data budget, roadmap, runbook | docs reviewed, decisions explicit | Proposed in planning branch |
 | 1.1 Local foundation | Reproducible environment, CLI, config, lint/tests, fixtures, ignore caches | offline fixture build and clean setup (R05,R11) | Planned |
 | 1.2 Migration | Export existing Neon data where available; map schema, checksum, verify parity; retain old deployment until cutover | migration and recovery verified | Planned |
-| 2.1 Data platform | Source adapters, calendar/session keys, incremental ingestion, cache, raw/curated layers, DuckDB schemas | idempotency and coverage tests (R07,R13,R14) | Planned |
+| 2.1 Data platform | Source adapters, calendar/session keys, incremental ingestion, cache, raw/curated layers, DuckDB schemas | idempotency and coverage tests (R07,R13,R14) | Implementation candidate; qualification pending |
+| 2.1B Multi-source acquisition | Free alternatives, reconciliation, partial coverage and provenance | offline + live qualification (R01,R07,R13,R14) | Implementation candidate; qualification pending |
 | 2.2 Publication | Partitioned public snapshots, checksums, size gates, provenance, atomic build, rollback | corrupt/oversize candidate rejected (R04,R06) | Planned |
 | 2.3 Automation | Monday refresh, Tuesday recovery, dispatch, concurrency, status, logs, tests | simulated failure and successful manual deployment (R03,R14) | Planned |
 | 3.1 UI shell | React/TS static app, visual system, navigation, responsive charts, loading/error/empty states | Pages deep links, browser and accessibility checks (R02,R08,R09,R15,R16) | Planned |
@@ -53,3 +54,47 @@ Known limitations:
 - Source-to-target migration parity requires reconciliation.
 - Starlette TestClient dependency deprecation warning.
 - Frontend bundle-size warning deferred to Phase 3.
+
+- WP 2.1 warehouse implementation candidate delivered: schema, legacy import, incremental refresh, transactional updates and offline tests. Local qualification pending. No production or public data changes. Commit only at Phase 2 completion.
+
+- WP 2.1 source availability incident: 2026 round 12 timing unavailable; proposed per-round failure isolation and regression test. Local qualification and source rights remain pending.
+
+- WP 2.1B provider candidate (2026-12-14): owner confirmed 38 offline tests passed after WP 2.1 source reliability fix; rounds 12–23 failed FastF1 timing. OpenF1 session and Jolpica result/lap probes HTTP 200. Added proposed direct/free fallback adapters, safe optional enrichment, result-only coverage and schema migration. Verify offline and real round 12 ingestion before publication; license and GitHub runner access gates remain open. No commit until Phase 2 qualification.
+
+- WP 2.2 candidate implementation delivered: static JSON, observed analytics, versioned manifests, size and integrity checks. Qualification and source rights pending; no public release. Phase 2 commit only after review.
+
+- WP 2.3 automation candidate delivered; six isolated offline orchestration tests passed. Local integration, CI artifact restore, licensing, billing and deployment gates pending. Workflow disabled by default; no commits until Phase 2 review.
+
+
+### Phase 2 — Data Engineering Platform
+
+Status: Locally qualified by project owner.
+
+Completed work packages:
+- WP 2.1: Permanent DuckDB data platform.
+- WP 2.1B: Multi-source data acquisition.
+- WP 2.2: Static dataset publication.
+- WP 2.3: Automated data operations.
+
+Delivered capabilities:
+- Independent analytical warehouse.
+- Historical data migration.
+- Incremental ingestion and corrections.
+- FastF1, Jolpica and OpenF1 provider adapters.
+- Partial data coverage support.
+- Transactional updates and source provenance.
+- Static dataset generation and integrity validation.
+- Storage budget enforcement.
+- Monday refresh and Tuesday recovery orchestration.
+- Last-known-good snapshot protection.
+
+Qualification:
+- Owner confirmed all 11 Phase 2 acceptance checks.
+
+Remaining production gates:
+- Public data redistribution permissions.
+- GitHub Actions hosted execution verification.
+- Durable approved state recovery.
+- GitHub Pages deployment.
+
+Next phase: Phase 3 — Website Foundation.
