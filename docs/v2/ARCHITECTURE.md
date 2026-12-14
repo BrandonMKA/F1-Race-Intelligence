@@ -1,7 +1,7 @@
 # Architecture and engineering decisions
 Status: proposed; validate against full repository inventory before implementation.
 ## Existing baseline
-Repository public, default main. Root requirements.txt confirms FastAPI, FastF1, pandas, numpy, scipy, psycopg and pytest. Root README.md, package.json and guessed update.yml were not found; frontend location, actual workflow and DB schema remain to be inspected. Do not infer absence from these probes. Preserve existing history and useful modules; do not delete production services until validated cutover.
+Repository public, default main. Root requirements.txt confirms FastAPI, FastF1, pandas, numpy, scipy, psycopg and pytest. Full tree and key source inspection identified README.me, frontend/package.json, .github/workflows/ingest-race.yml, database/schema.sql, and Render configuration. See [repository audit](REPOSITORY_AUDIT.md). Existing frontend is React/Vite/JSX/Recharts with theme support; migrate progressively to TypeScript. Preserve existing history and useful modules; do not delete production services until validated cutover.
 ## Target architecture
 ```mermaid
 flowchart TD
