@@ -1,97 +1,20 @@
-import { useEffect, useState } from "react";
-
-import {
-  getConstructors,
-  getEvent,
-  getFastestLaps,
-  getLaps,
-  getPositionGains,
-  getResults,
-  getStints,
-} from "../api/f1Api";
-
-const initialData = {
-  event: null,
-  results: [],
-  fastestLaps: [],
-  positionGains: [],
-  constructors: [],
-  stints: [],
-  laps: [],
-};
-
+import { useEffect, useState } from 'react';
+import { getRace } from '../api/f1Api';
+const empty = { event: null, results: [], fastestLaps: [], positionGains: [], constructors: [], stints: [], laps: [] };
 export function useEventData(eventId) {
-  const [data, setData] = useState(initialData);
-  const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState("");
-
+  const [state, setState] = useState({ id: null, data: empty, error: '', isLoading: true });
+  const [attempt, setAttempt] = useState(0);
+  const retry = () => setAttempt(value => value + 1);
   useEffect(() => {
-    if (!eventId) {
-      setData(initialData);
-      return;
-    }
-
+    if (!eventId) return;
     const controller = new AbortController();
-
-    async function loadEventData() {
-      setIsLoading(true);
-      setError("");
-
-      try {
-        const [
-          event,
-          results,
-          fastestLaps,
-          laps,
-          positionGains,
-          constructors,
-          stints,
-        ] = await Promise.all([
-          getEvent(eventId),
-          getResults(eventId),
-          getFastestLaps(eventId),
-          getLaps(eventId),
-          getPositionGains(eventId),
-          getConstructors(eventId),
-          getStints(eventId),
-        ]);
-
-        if (!controller.signal.aborted) {
-          setData({
-            event,
-            results,
-            fastestLaps,
-            laps,
-            positionGains,
-            constructors,
-            stints,
-          });
-        }
-      } catch (requestError) {
-        if (!controller.signal.aborted) {
-          setError(
-            requestError instanceof Error
-              ? requestError.message
-              : "Unable to load event data."
-          );
-        }
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
-      }
-    }
-
-    loadEventData();
-
-    return () => {
-      controller.abort();
-    };
-  }, [eventId]);
-
-  return {
-    ...data,
-    isLoading,
-    error,
-  };
+    getRace(eventId, controller.signal).then(data => {
+      if (!controller.signal.aborted) setState({ id: eventId, attempt, data, error: '', isLoading: false });
+    }).catch(error => {
+      if (!controller.signal.aborted) setState({ id: eventId, attempt, data: empty, error: error.message, isLoading: false });
+    });
+    return () => controller.abort();
+  }, [eventId, attempt]);
+  return state.id === eventId && state.attempt === attempt ? { ...state.data, error: state.error, isLoading: state.isLoading, retry }
+    : { ...empty, error: '', isLoading: Boolean(eventId), retry };
 }

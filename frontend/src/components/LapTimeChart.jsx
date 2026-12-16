@@ -111,9 +111,9 @@ export default function LapTimeChart({
         </div>
       </div>
 
-      {selectedDriverCodes.length === 0 ? (
+      {!chartData.some(row => selectedDriverCodes.some(code => row[code] != null)) ? (
         <div className="chart-empty-state">
-          Select at least one driver to view lap times.
+          No observed lap times for selected drivers.
         </div>
       ) : (
         <div className="chart-container">
@@ -167,7 +167,7 @@ export default function LapTimeChart({
                     }
                     strokeWidth={2}
                     dot={false}
-                    connectNulls
+                    connectNulls={false}
                     isAnimationActive={false}
                   />
                 )

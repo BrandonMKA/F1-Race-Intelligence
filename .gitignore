@@ -20,6 +20,8 @@ frontend/.env.*
 cache/
 
 # Generated data
+local-data/
+generated/
 data/raw/
 data/processed/
 
@@ -36,3 +38,16 @@ frontend/dist/
 # IDE
 .vscode/
 .idea/
+
+/frontend/public/data/
+/frontend/public/.snapshot-*/
+
+/frontend/telemetry-local/
+
+/frontend/telemetry-packed/
+
+/frontend/public/research-model.json
+
+/frontend/.review/
+/.review/
+/weekly-state/

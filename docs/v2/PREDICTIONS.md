@@ -1,0 +1,5 @@
+# WP 6.2 — Historical form and race workspaces
+
+Race Center sections are selectable workspaces: overview, pace analysis, telemetry, replay, strategy and predictions. Inactive components unmount (their local controls reset on return; pace selection stays in parent). No new runtime dependency.
+
+The first statistical forecast estimates normalized finish position using prior same-season archived classifications, at most 12 rounds. Target participant list is known retrospectively; target results and lap data are excluded from model features. At least two prior results per driver are required. Tune fixed recency weights by chronological validation on earlier races, reserve up to three recent prior races for holdout evaluation, compare with unweighted mean. MAE in percentile percentage points, not probability. No imputation, uncertainty calibration, official standings or future event prediction; missing rounds and stable driver acronyms are limitations. Browser loads only prior summaries when predictions are opened. Full local build and visual verification required.

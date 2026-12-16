@@ -1,0 +1,12 @@
+.archive-duel { display:grid; grid-template-columns:minmax(0,2fr) minmax(310px,1fr); gap:16px; margin-bottom:24px }
+.archive-duel aside { align-self:start; border-top:3px solid var(--accent) }
+.archive-duel table { width:100%; min-width:0; font-size:clamp(.75rem,1vw,.875rem); font-variant-numeric:tabular-nums }
+.archive-duel :is(th,td) { padding:10px 3px; text-align:right; border-bottom:1px solid var(--border) }
+.archive-duel th:first-child { text-align:left }
+.archive-duel a { display:block; margin-top:16px; color:var(--text); text-decoration:underline; text-underline-offset:4px }
+.archive-controls { display:flex; flex-wrap:wrap; gap:12px; align-items:end }
+.archive-controls label { display:grid; gap:6px; min-width:0; flex:1 1 155px; font-size:.8rem }
+.archive-controls select,.archive-inspect { width:100%; min-width:0; padding:10px; background:var(--surface); border:1px solid var(--border); color:var(--text) }
+.archive-inspect { cursor:pointer; font-weight:700; border-left:3px solid var(--accent) }
+@media(max-width:900px) { .archive-duel { grid-template-columns:minmax(0,1fr) } }
+@media(max-width:450px) { .archive-duel .rc-panel { padding:12px } }

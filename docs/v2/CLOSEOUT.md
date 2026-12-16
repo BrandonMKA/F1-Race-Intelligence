@@ -1,0 +1,5 @@
+# Release closeout
+
+Run `python -m pipeline.v2.closeout` from the repository root in the existing virtual environment. Reports and individual command logs are written to a new `.review/closeout-*` directory. No acquisition, build, package installation, Git operation, or deployment is initiated. Existing build checks can be stale; rebuild and restage only after acquisition stops.
+
+After acquisition stops, add `--archive` for storage planning and archive auditing. Add `--rollback` for the synthetic recovery drill. Add `--browser` only after starting the private static review server on 127.0.0.1:4174 with a current review bundle. Browser harnesses may generate diagnostic failure screenshots; these are not portfolio media. Use `--event` to select a staged event. `--timeout` sets a per-command timeout in seconds. Audit commands marked reported need manual interpretation even if their exit code is zero. Deferred and reported checks do not establish release readiness. Publication and deployment remain unauthorized. No portfolio screenshots or videos until the approved public site is published.

@@ -1,0 +1,35 @@
+/* Shared transition language; avoid continuous background animation. */
+.route-stage{animation:ri-stage-in .56s cubic-bezier(.16,1,.3,1) both!important;transform-origin:50% 0}
+@keyframes ri-stage-in{from{opacity:0;transform:translateY(18px) scale(.988);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+#main-content{view-transition-name:ri-content}
+::view-transition-old(ri-content){animation:ri-exit .22s ease-in both}
+::view-transition-new(ri-content){animation:ri-enter .48s cubic-bezier(.16,1,.3,1) both}
+::view-transition-old(root),::view-transition-new(root){animation:none}
+@keyframes ri-exit{to{opacity:0;transform:translateX(-15px)}}
+@keyframes ri-enter{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+.race-workspace-content,.rc-tab-content{animation:ri-stage-in .42s cubic-bezier(.16,1,.3,1) both!important}
+.command-rail nav a,.race-workspace-nav button,.command-tabs button,.rc-tabs button{transition:background .25s,color .25s,transform .25s,border-color .25s}
+.command-rail nav a:hover,.race-workspace-nav button:hover,.command-tabs button:hover{transform:translateY(-2px)}
+button:active:not(:disabled){transform:scale(.98)}
+.ri-diagram-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-block:20px}
+.ri-diagram{min-width:0;padding:clamp(16px,2.5vw,28px);background:var(--surface);border:1px solid var(--border);border-top:2px solid var(--accent);animation:ri-stage-in .65s cubic-bezier(.16,1,.3,1) both;margin-block:12px}
+.ri-diagram h2{font-size:1.35rem;margin:.4rem 0 1rem;letter-spacing:-.04em}.ri-diagram p:last-child{font-size:.8rem;color:var(--text-muted);line-height:1.5}
+.ri-podium{display:flex;align-items:flex-end;gap:8px;min-height:180px}.ri-podium-step{flex:1;min-width:0;display:grid;align-content:end;gap:7px;padding:12px 5px;border:1px solid var(--border);background:linear-gradient(160deg,var(--surface-muted),var(--surface));cursor:pointer;transition:transform .25s,border-color .25s;animation:ri-rise .7s cubic-bezier(.16,1,.3,1) both;transform-origin:bottom}.ri-podium-step[aria-pressed=true]{border-color:var(--accent)}.ri-podium-step:hover:not(:disabled){transform:translateY(-5px)}.ri-podium-step span{font-size:1.25rem;font-weight:850}.ri-podium-step small{overflow-wrap:anywhere;color:var(--text-muted);font-size:.7rem}.ri-podium-step b{font-size:2.8rem;line-height:1;color:var(--text-muted)}.ri-place-1{min-height:180px;border-top:3px solid #c6a755}.ri-place-2{min-height:145px;animation-delay:.08s}.ri-place-3{min-height:120px;animation-delay:.14s}@keyframes ri-rise{from{opacity:0;scale:1 .4}to{opacity:1;scale:1 1}}
+.ri-wheel-layout{display:grid;grid-template-columns:minmax(90px,1fr) minmax(105px,1fr);align-items:center;gap:12px}.ri-wheel-layout svg{width:100%;max-width:220px;justify-self:center}.ri-wheel-segment{transition:stroke-dasharray .6s,stroke-dashoffset .6s}.ri-wheel-key{display:flex;gap:8px;align-items:center;font-size:.7rem;margin:7px 0}.ri-wheel-key i{width:9px;height:9px;border-radius:50%;flex:none}.ri-wheel-key strong{margin-left:auto}
+.ri-round-map{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}.ri-round-map>*{display:grid;gap:6px;min-height:72px;padding:10px;text-decoration:none;border:1px solid var(--border);background:var(--surface-muted);transition:transform .25s,background .25s}.ri-round-map a:hover{transform:translateY(-4px)}.ri-round-map b{font-size:1.45rem}.ri-round-map small{font-size:.7rem;overflow-wrap:anywhere}.ri-round-map .ri-round-timing{border-left:3px solid #42b984}.ri-round-map .ri-round-results{border-left:3px solid #e8b54a}.ri-round-map .ri-round-missing{border-style:dashed;color:var(--text-muted)}
+.ri-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.ri-flow article{position:relative;display:grid;gap:8px;padding:12px;background:var(--surface-muted);border:1px solid var(--border)}.ri-flow article:not(:last-child)::after{content:'→';position:absolute;right:-17px;top:45%;color:var(--accent)}.ri-flow small{color:var(--accent)}.ri-flow span{font-size:.75rem;overflow-wrap:anywhere;color:var(--text-muted)}
+@media(max-width:950px){.ri-diagram-grid{grid-template-columns:1fr}.ri-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.ri-flow article:nth-child(2)::after{display:none}}
+@media(max-width:460px){.ri-wheel-layout{grid-template-columns:1fr}.ri-flow{grid-template-columns:1fr}.ri-flow article::after{display:none}}
+@media(prefers-reduced-motion:reduce){.route-stage,.race-workspace-content,.rc-tab-content,.ri-diagram,.ri-podium-step{animation:none!important}.ri-wheel-segment,.ri-round-map a,.command-rail nav a,.race-workspace-nav button{transition:none!important}::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+
+/* WP 7.4 refinement: one motion layer during native view transitions. */
+.route-stage,.race-workspace-content,.rc-tab-content{animation:rv-content-in .36s cubic-bezier(.22,1,.36,1) both!important}
+@keyframes rv-content-in{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:none}}
+::view-transition-group(ri-content){animation-duration:.34s;animation-timing-function:cubic-bezier(.22,1,.36,1)}
+::view-transition-old(ri-content){animation:rv-out .20s ease both}
+::view-transition-new(ri-content){animation:rv-in .34s cubic-bezier(.22,1,.36,1) both}
+@keyframes rv-out{to{opacity:0;transform:translateY(-4px)}}
+@keyframes rv-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+:root:active-view-transition .route-stage,:root:active-view-transition .race-workspace-content,:root:active-view-transition .rc-tab-content{animation:none!important}
+.command-rail nav a:hover,.race-workspace-nav button:hover,.command-tabs button:hover{transform:none}
+@media(prefers-reduced-motion:reduce){.route-stage,.race-workspace-content,.rc-tab-content{animation:none!important}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}

@@ -1,4 +1,8 @@
+import pytest
+
 from pipeline.load.database import get_connection
+
+pytestmark = pytest.mark.legacy_db
 
 
 def test_database_connection() -> None:

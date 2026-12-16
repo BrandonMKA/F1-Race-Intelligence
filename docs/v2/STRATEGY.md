@@ -1,0 +1,3 @@
+# WP 6.1 — Strategy laboratory
+
+Deterministic browser-only scenario comparison. Modeled lap time = reference seconds + fresh compound offset + tire age × degradation + pit loss when a new stint begins. Tire age starts at zero. The baseline may be a median of observed laps with explicit false pit-in/out flags, or a manual assumption. The observed maximum lap index is not guaranteed to be official race distance. Two fixed scenario templates (one stop and two stops) allow editable boundaries and compounds. This is not a calibrated tire model or prediction; no fuel, traffic, weather, safety car, regulations or uncertainty model. No external calls or new data publication. Qualification: unit tests, lint/build, browser review, invalid boundaries and reduced motion.

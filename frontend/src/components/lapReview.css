@@ -1,0 +1,67 @@
+.rc-shell .tl-shell {grid-template-columns:minmax(0,1fr);font-variant-numeric:tabular-nums}
+.tl-shell :is(h2,h3,p){margin:0}
+.tl-shell .command-label {text-transform:uppercase}
+.tl-shell :is(p,summary,.inputs-review header span,.split-review header span) {font-size:13px;line-height:1.5;color:var(--text-muted)}
+.tl-shell summary {cursor:pointer}
+.tl-shell details p {margin-top:8px}
+.tl-shell .signal-0 {color:#b42039}
+.tl-shell .signal-1 {color:#006ca5}
+[data-theme=dark] .tl-shell .signal-0 {color:#ff7985}
+[data-theme=dark] .tl-shell .signal-1 {color:#65caff}
+.tl-shell .load-signals {color:var(--surface);background:var(--text);font-weight:700}
+.split-review,.inputs-review {padding:18px;border:1px solid var(--border);display:grid;gap:14px;min-width:0}
+.split-review header,.inputs-review header,.input-key,.review-tabs {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.split-review header,.inputs-review header {justify-content:space-between}
+.tl-shell h3 {font-size:16px;letter-spacing:-.025em}
+.split-grid {display:grid;grid-template-columns:1.25fr repeat(4,1fr);font:600 clamp(12px,1.1vw,16px) var(--mono);align-items:stretch}
+.split-grid :is(span,strong,small,button) {padding:12px 4px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:center}
+.split-grid :is(strong,small) {justify-content:start}
+.split-grid button,.review-tabs button,.inputs-review button {font:600 13px system-ui;background:var(--surface);color:var(--text);border:1px solid var(--border);cursor:pointer}
+.split-grid button:disabled {cursor:default;color:var(--text-muted);border:0;border-bottom:1px solid var(--border)}
+.split-row {display:contents}
+.split-grid .current {background:var(--surface-muted)}
+.split-grid button[aria-pressed=true]:enabled,.review-tabs button[aria-pressed=true] {background:var(--text);color:var(--surface)}
+.split-grid .difference>* {color:var(--text-muted);border:0}
+.tl-shell .tl-cursor label {color:var(--text);font:600 13px var(--mono)}
+.tl-shell .tl-trace {padding:18px}
+.tl-shell .tl-trace text {font-size:12px}
+.tl-shell .tl-values {font:600 14px var(--mono)}
+.input-key {font-size:12px;color:var(--text-muted)}
+.input-key i {display:inline-block;width:10px;height:10px;margin-right:6px}
+.phase-0 {background:#ed5960}
+.phase-1 {background:#18ae93}
+.phase-2 {background:#da9d33}
+.phase-3 {background:#79879c}
+.input-lane {height:26px;background:var(--surface-muted);position:relative;cursor:crosshair;margin-top:10px}
+.input-lane :is(i,b) {position:absolute;inset-block:0}
+.input-lane b {width:2px;background:var(--text);outline:1px solid var(--surface);inset-block:-4px}
+.inputs-review button,.review-tabs button {padding:9px 12px}
+.review-tabs {gap:4px}
+.tl-shell :is(.ev-panel,.ea-root) {margin:0}
+.tl-shell .tl-controls button:disabled,.inputs-review button:disabled {opacity:.55;cursor:default}
+@media(max-width:650px){
+  .rc-shell .tl-shell {padding:10px}
+  .split-review,.inputs-review,.tl-shell .tl-trace {padding:10px}
+  .split-grid {font-size:clamp(9px,2.65vw,12px)}
+  .split-grid :is(span,strong,small,button) {padding:10px 1px}
+  .split-grid button {font-size:11px}
+  .review-tabs button {padding:10px 6px;font-size:12px}
+  .tl-shell .tl-trace text {font-size:18px}
+  .tl-shell .tl-values {font-size:12px}
+}
+/* Match the plot margins in the 750 unit SVG for a shared cursor column. */
+.inputs-review article .input-lane {margin-inline:6.4% 1.866667%}
+.inputs-review article,.brake-register {min-width:0}
+.brake-register {border-top:1px solid var(--border);padding-top:14px}
+.brake-register summary {color:var(--text);font-weight:650}
+.brake-register .table-wrapper {margin-top:12px;overflow:auto}
+.brake-register :is(th,td) {padding:7px 12px}
+.brake-register .active-interval td {background:var(--surface-muted)}
+.brake-register .active-interval button {background:var(--text);color:var(--surface)}
+@media(max-width:650px){
+  .inputs-review article {margin-inline:0}
+  .tl-shell .tl-trace {padding:10px}
+}
+.trace-scroll {overflow-x:auto;scrollbar-width:thin}
+.tl-charts,.tl-trace,.tl-shell .lab-section article {min-width:0}
+.tl-charts {grid-template-columns:minmax(0,1fr)}

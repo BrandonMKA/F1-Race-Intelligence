@@ -4,6 +4,8 @@ from typing import Any
 import fastf1
 import pandas as pd
 
+from pipeline.v2.cache_storage import require_hot
+
 CACHE_DIR = Path("cache")
 
 
@@ -22,6 +24,7 @@ def load_race(
     """
 
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    require_hot(CACHE_DIR)
     fastf1.Cache.enable_cache(str(CACHE_DIR))
 
     session = fastf1.get_session(

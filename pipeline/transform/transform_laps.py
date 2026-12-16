@@ -2,6 +2,8 @@ from typing import Any
 
 import pandas as pd
 
+from pipeline.transform.validate import race_entry_numbers
+
 LAP_COLUMN_MAP = {
     "Driver": "driver_code",
     "DriverNumber": "driver_number",
@@ -78,6 +80,9 @@ def transform_laps(
     clean_laps["driver_code"] = (
         clean_laps["driver_code"].astype("string").str.strip().str.upper()
     )
+
+    # Validate before deduplication can hide contradictory timing identity.
+    race_entry_numbers(clean_laps, roster=False)
 
     integer_columns = [
         "driver_number",

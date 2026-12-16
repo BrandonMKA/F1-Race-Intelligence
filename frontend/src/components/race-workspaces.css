@@ -1,0 +1,13 @@
+.race-workspace-nav{display:flex;gap:6px;overflow-x:auto;padding:8px 2px 12px;border-bottom:1px solid var(--border);margin:12px 0 24px;scrollbar-width:thin}
+.race-workspace-nav button{flex:0 0 auto;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);padding:12px 18px;font-weight:700;border-radius:5px;cursor:pointer;transition:background .18s,color .18s,transform .18s,border-color .18s}
+.race-workspace-nav button:hover{transform:translateY(-2px);color:var(--text);border-color:var(--accent)}
+.race-workspace-nav button:active{transform:translateY(1px)}
+.race-workspace-nav button[aria-pressed=true]{color:var(--text);border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+.race-workspace-nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.race-workspace-content{min-width:0;animation:workspace-in .32s ease both}
+@keyframes workspace-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.prediction-meter{display:grid;gap:5px;min-width:100px}.prediction-meter>div{height:6px;background:var(--border);border-radius:3px;overflow:hidden}.prediction-meter i{display:block;background:var(--accent);height:100%;transform-origin:left;animation:prediction-in .55s ease both}@keyframes prediction-in{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media(prefers-reduced-motion:reduce){.race-workspace-content,.prediction-meter i{animation:none}.race-workspace-nav button{transition:none;transform:none}}
+
+.race-load-error{overflow-wrap:anywhere}
+@media(max-width:480px){.race-workspace-nav button{padding:10px 12px;min-height:44px}.race-load-error{padding:20px 14px}}

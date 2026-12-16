@@ -1,7 +1,7 @@
 # Architecture and engineering decisions
 Status: proposed; validate against full repository inventory before implementation.
 ## Existing baseline
-Repository public, default main. Root requirements.txt confirms FastAPI, FastF1, pandas, numpy, scipy, psycopg and pytest. Root README.md, package.json and guessed update.yml were not found; frontend location, actual workflow and DB schema remain to be inspected. Do not infer absence from these probes. Preserve existing history and useful modules; do not delete production services until validated cutover.
+Repository public, default main. Root requirements.txt confirms FastAPI, FastF1, pandas, numpy, scipy, psycopg and pytest. Full tree and key source inspection identified README.me, frontend/package.json, .github/workflows/ingest-race.yml, database/schema.sql, and Render configuration. See [repository audit](REPOSITORY_AUDIT.md). Existing frontend is React/Vite/JSX/Recharts with theme support; migrate progressively to TypeScript. Preserve existing history and useful modules; do not delete production services until validated cutover.
 ## Target architecture
 ```mermaid
 flowchart TD
@@ -42,3 +42,6 @@ ADR-004 React/Vite vs framework requiring runtime: static output; confirm curren
 ADR-005 selective telemetry vs full public archive: prioritize coverage breadth for summary data and depth for curated sessions.
 ADR-006 browser replay/simulation vs video: smaller assets, user control and accessible fallback.
 Each ADR is proposed until audit confirms feasibility; record revisions here with date and reason.
+
+## ADR-007 · 2026-12-15 · Snapshot-based season eligibility
+[Rolling delivery and storage retention](ROLLING_DELIVERY.md) supersedes the earlier showcase selection for public detail. Preserve historical analytics across every season. Use the latest approved completed race season and its previous calendar year for public detail. Keep research archives intact and select private review events explicitly. A failed check cannot authorize rotation or cleanup. Delivery metadata belongs to the staged manifest, separate from immutable snapshot partitions.

@@ -1,0 +1,221 @@
+.section-toggle,
+.section-index button,
+.brief button,
+.form-chart select {
+  color: var(--text);
+  font: 600 12px var(--mono);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 9px 12px;
+  cursor: pointer;
+}
+.section-toggle {
+  margin-left: auto;
+}
+.section-index {
+  width: min(92vw, 480px);
+  margin: auto;
+  padding: 0;
+  max-height: 75dvh;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--surface);
+}
+.section-index::backdrop {
+  background: #03050ac9;
+}
+.section-index > div > button,
+.section-index header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  padding: 16px 20px;
+  text-align: left;
+  overflow-wrap: anywhere;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+}
+.section-index header {
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  background: var(--surface);
+}
+.section-index button span {
+  color: var(--timing);
+  font: 13px var(--mono);
+}
+.section-index button:hover,
+.brief button:hover:not(:disabled),
+.section-toggle:hover {
+  background: var(--surface-muted);
+  color: var(--accent);
+}
+.section-index button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -3px;
+}
+#main-content :is(h1, h2) {
+  scroll-margin-block-start: 24px;
+}
+.brief .home-line > div,
+.brief nav,
+.year-links,
+.form-entries {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brief .home-line {
+  flex-wrap: wrap;
+}
+.brief button {
+  font-size: 18px;
+  padding: 5px 10px;
+}
+.brief button:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.brief nav,
+.year-links {
+  padding-top: 18px;
+  font-size: 13px;
+  font-weight: 650;
+  gap: 10px 18px;
+}
+.brief nav a,
+.year-links a {
+  color: var(--text);
+  text-decoration: none;
+  border-bottom: 1px solid var(--timing);
+  padding-bottom: 4px;
+}
+.brief nav a:hover,
+.year-links a:hover {
+  color: var(--timing);
+}
+.brief-body {
+  min-height: 210px;
+}
+.form-chart {
+  border-block: 1px solid var(--border);
+  padding: 18px 0;
+  min-width: 0;
+}
+.form-chart p,
+.form-entries {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin: 12px 0 0;
+}
+.form-plot {
+  display: flex;
+  margin: 14px 0;
+  font: 12px var(--mono);
+  color: var(--text-muted);
+}
+.form-plot > div:first-child {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 15px 8px 36px 0;
+}
+.form-plot > div:last-child {
+  overflow-x: auto;
+  display: flex;
+  flex: 1;
+  background: linear-gradient(var(--surface-muted) 1px, transparent 1px) 0 18px / 100% 35px;
+}
+.form-plot button {
+  height: 180px;
+  min-width: 36px;
+  flex: 1;
+  position: relative;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text-muted);
+}
+.form-plot button[aria-pressed='true'],
+.form-plot button:hover {
+  background: color-mix(in srgb, var(--ink) 9%, transparent);
+  color: var(--text);
+}
+.form-plot button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.form-plot :is(i, b, em, small) {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.form-plot i {
+  background: var(--ink);
+  width: 3px;
+}
+.form-plot small {
+  bottom: 3px;
+  font: 11px var(--mono);
+}
+.form-plot b,
+.form-plot em {
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.form-plot b {
+  border: 2px solid var(--ink);
+  width: 15px;
+  height: 15px;
+  background: var(--surface);
+}
+.form-plot em {
+  background: var(--ink);
+  height: 8px;
+  width: 8px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .brief-body,
+  .section-index[open] {
+    animation: brief-load 0.28s ease-out;
+  }
+  @keyframes brief-load {
+    from {
+      opacity: 0.4;
+      transform: translateY(6px);
+    }
+  }
+  .form-plot button {
+    transition: background 0.22s;
+  }
+  @supports (animation-timeline: scroll()) {
+    .app-shell:before {
+      content: '';
+      position: fixed;
+      inset: 0 0 auto;
+      height: 3px;
+      background: var(--accent);
+      z-index: 35;
+      transform-origin: left;
+      pointer-events: none;
+      animation: read-page linear both;
+      animation-timeline: scroll(root);
+    }
+    @keyframes read-page {
+      from {
+        transform: scaleX(0);
+      }
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+}

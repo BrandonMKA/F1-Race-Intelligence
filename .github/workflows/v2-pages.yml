@@ -1,0 +1,113 @@
+name: V2 approved Pages deployment (blocked pending release audit)
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Approved candidate artifact source run ID
+        required: true
+        type: string
+      candidate_sha256:
+        description: Exact reviewed candidate tree SHA-256
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: f1-v2-pages-production
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: >-
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      vars.V2_PAGES_ENABLED == 'true' &&
+      vars.V2_WEBSITE_DISTRIBUTION_APPROVED == 'true' &&
+      vars.V2_REMOTE_DEPLOYMENT_APPROVED == 'true' &&
+      vars.V2_RUNNER_BUDGET_APPROVED == 'true' &&
+      vars.V2_ARTIFACT_DATA_APPROVED == 'true' &&
+      vars.V2_ROLLBACK_TESTED == 'true' &&
+      vars.V2_PAGES_DOSSIER_SHA256 != '' &&
+      vars.V2_PAGES_APPROVED_SHA256 == inputs.candidate_sha256
+    runs-on: ubuntu-latest
+    outputs:
+      index: ${{ steps.smoke.outputs.index }}
+      manifest: ${{ steps.smoke.outputs.manifest }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Validate dispatch inputs
+        env:
+          RUN_ID: ${{ inputs.run_id }}
+          EXPECTED: ${{ inputs.candidate_sha256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ && "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-approved-pages-candidate
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/v2-pages-candidate
+      - uses: actions/download-artifact@v4
+        with:
+          name: v2-approved-pages-evidence
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/v2-pages-evidence
+      - name: Verify exact reviewed tree and existing release gates
+        env:
+          EXPECTED: ${{ inputs.candidate_sha256 }}
+          DOSSIER: ${{ vars.V2_PAGES_DOSSIER_SHA256 }}
+        run: >-
+          python -m pipeline.v2.pages_gate
+          --dossier "$RUNNER_TEMP/v2-pages-evidence/approval.json"
+          --dossier-sha256 "$DOSSIER"
+          --build "$RUNNER_TEMP/v2-pages-candidate" --expected "$EXPECTED"
+      - name: Pin smoke checks to verified files
+        id: smoke
+        run: |
+          cd "$RUNNER_TEMP/v2-pages-candidate"
+          echo "index=$(sha256sum index.html | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "manifest=$(sha256sum data/manifest.json | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/v2-pages-candidate
+  deploy:
+    needs: verify
+    if: needs.verify.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy verified artifact
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Check deployed entrypoint and snapshot
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+          INDEX: ${{ needs.verify.outputs.index }}
+          MANIFEST: ${{ needs.verify.outputs.manifest }}
+        run: |
+          set -euo pipefail
+          for attempt in {1..8}; do
+            if curl -fsS --max-time 20 --proto '=https' "${SITE%/}/" -o index.html &&
+               curl -fsS --max-time 20 --proto '=https' "${SITE%/}/data/manifest.json" -o manifest.json &&
+               printf '%s  index.html\n%s  manifest.json\n' "$INDEX" "$MANIFEST" | sha256sum --check; then
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::Hosted hashes differ. Review the last approved rollback artifact."
+          exit 1

@@ -1,0 +1,3 @@
+# WP 7.7 — packed telemetry
+
+Local-only gzip column JSON, per lap. Original normalized full-resolution gzip archive remains unchanged. Existing legacy browser traces remain fallback. New full-telemetry runs write packed traces and availability to frontend/telemetry-packed (separate local budget). Conversion is offline and validates race digest, driver, lap and sample values using existing archive checks; it does not independently reconfirm provider session identity. Conversion preserves the downsampled values exactly, not all original samples (retained in archive). Missing or stale files are reported and not converted. Browser decoder uses native DecompressionStream. No public release or deletion. Measure actual storage and qualify one race before bulk acquisition.

@@ -46,6 +46,7 @@ export default function DriverSelector({
                   ? "driver-filter driver-filter-selected"
                   : "driver-filter"
               }
+              aria-pressed={isSelected}
               disabled={selectionLimitReached}
               onClick={() => handleToggle(driver.driver_code)}
             >
