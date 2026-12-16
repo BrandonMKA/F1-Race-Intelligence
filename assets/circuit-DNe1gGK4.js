@@ -1,0 +1,1 @@
+function e(e,t){let n=0,r=e.length;for(;n<r;){let i=n+r>>1;e[i].t<t?n=i+1:r=i}let i=e[n],a=e[n-1];if(i?.t===t)return i;if(!a||!i||i.t-a.t>1)return null;let o=(t-a.t)/(i.t-a.t);return{t,x:a.x+(i.x-a.x)*o,y:a.y+(i.y-a.y)*o}}function t(e,t){return e.map((n,r)=>`${!r||n.t-e[r-1].t>1?`M`:`L`}${t(n).join(` `)}`).join(` `)}export{t as n,e as t};
