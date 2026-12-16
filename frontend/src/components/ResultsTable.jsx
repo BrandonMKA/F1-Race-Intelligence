@@ -1,3 +1,7 @@
+import { Link } from 'react-router-dom';
+import { identity } from '../utils/driverProfiles.mjs';
+import { teamColor } from '../utils/replayCamera.mjs';
+
 export default function ResultsTable({ results }) {
   return (
     <section className="data-panel">
@@ -12,7 +16,7 @@ export default function ResultsTable({ results }) {
         </span>
       </div>
 
-      <div className="table-wrapper">
+      <div className="table-wrapper" tabIndex={0}>
         <table>
           <thead>
             <tr>
@@ -33,15 +37,15 @@ export default function ResultsTable({ results }) {
                 </td>
 
                 <td>
-                  <div className="driver-cell">
-                    <strong>{result.driver_code}</strong>
+                  <div className="driver-cell" style={{borderColor:teamColor(result.constructor_name)}}>
+                    <strong>{identity(result)?<Link to={`/drivers/${encodeURIComponent(identity(result))}`}>{result.driver_code}</Link>:result.driver_code}</strong>
                     <span>{result.full_name}</span>
                   </div>
                 </td>
 
-                <td>{result.constructor_name ?? "—"}</td>
-                <td>{result.grid_position ?? "Pit lane"}</td>
-                <td>{result.points ?? 0}</td>
+                <td>{result.constructor_name?.trim()?<Link to={`/constructors/${encodeURIComponent(result.constructor_name.trim().normalize('NFC').toLowerCase())}`}>{result.constructor_name}</Link>:'—'}</td>
+                <td>{result.grid_position === 0 ? "Pit lane" : result.grid_position ?? "—"}</td>
+                <td>{result.points ?? "—"}</td>
                 <td>{result.status ?? "—"}</td>
               </tr>
             ))}

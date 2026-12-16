@@ -23,7 +23,12 @@ def should_run(trigger, now, state):
         return True
     # The two UTC cron entries cover daylight and standard time. Use the
     # scheduled slot (not actual runner start) to tolerate scheduler delays.
-    if trigger not in {"17 10 * * 1,2", "17 11 * * 1,2"}:
+    if trigger not in {
+        "0 10 * * 1,2",
+        "0 11 * * 1,2",
+        "17 10 * * 1,2",
+        "17 11 * * 1,2",
+    }:
         raise ValueError("Unexpected schedule")
     local = now.astimezone(EASTERN)
     if local.weekday() not in (0, 1):
@@ -114,7 +119,11 @@ def run(
             write_state(status, state)
             return "incomplete"
         report = publish(root / "warehouse.duckdb", root / "snapshots")
+        changed = state.get("snapshot_id") != Path(report["path"]).name
+        if changed:
+            state["last_snapshot_change"] = now.isoformat()
         state.update(
+            snapshot_changed=changed,
             outcome="success",
             last_success=now.isoformat(),
             snapshot_id=Path(report["path"]).name,

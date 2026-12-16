@@ -1,0 +1,5 @@
+# Race replay — WP 5.1
+
+Local static lap-index replay uses existing validated race results and lap records. No API requests, GPS, additional storage, or new dependencies. Playback speed is relative to one recorded lap per second, not real time. Positions from different drivers' lap numbers are not necessarily simultaneous. Equal ranks are retained; missing positions are not carried forward. Rank changes are not verified overtakes. The animated position strip is not a circuit map. GPS-based replay requires validated timestamped location data, storage and rights review. Reduced-motion preferences disable transitions. Playback starts only on user interaction and stops at the final recorded lap; moving the slider pauses playback.
+
+Run `node --test tests/*.test.mjs`, `npm run lint`, and `npm run build` in frontend. Inspect races with complete and incomplete data, playback controls, mobile layout and reduced motion. Phase 4 final qualification and commit remain unconfirmed; review before committing. No public deployment authorized.

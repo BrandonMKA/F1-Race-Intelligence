@@ -1,0 +1,86 @@
+# INACTIVE. Owner must approve rights, budgets, seed bootstrap, and replacing the old workflow.
+# Do not move this file to .github/workflows as part of local qualification.
+name: V2 durable weekly recovery (draft)
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 10 * * 1,2'
+    - cron: '0 11 * * 1,2'
+permissions:
+  contents: read
+concurrency:
+  group: f1-v2-weekly-data
+  cancel-in-progress: false
+jobs:
+  recovery:
+    if: >-
+      github.ref_name == github.event.repository.default_branch &&
+      github.event.repository.private == false &&
+      vars.V2_ARTIFACT_DATA_APPROVED == 'true' &&
+      vars.V2_RUNNER_BUDGET_APPROVED == 'true' &&
+      vars.V2_ROLLBACK_TESTED == 'true' &&
+      vars.V2_DURABLE_RESTORE_TESTED == 'true' &&
+      vars.V2_RELEASE_RESTORE_APPROVED == 'true' &&
+      vars.V2_WEEKLY_RECOVERY_APPROVED == 'true' &&
+      vars.V2_REMOTE_PROMOTION_APPROVED == 'true' &&
+      vars.V2_REMOTE_RECOVERY_MAX_BYTES != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    env:
+      TRIGGER: ${{ github.event.schedule || 'manual' }}
+    steps:
+      - name: Check Eastern scheduled slot before installation
+        id: slot
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+          trigger = os.environ['TRIGGER']
+          now = datetime.now(ZoneInfo('America/New_York'))
+          due = trigger == 'manual'
+          if not due:
+              assert trigger in ('0 10 * * 1,2', '0 11 * * 1,2')
+              assert now.weekday() in (0, 1), 'Delayed outside Monday/Tuesday; dispatch manually'
+              due = int(trigger.split()[1]) + now.utcoffset().total_seconds() / 3600 == 6
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write(f'due={str(due).lower()}\n')
+          PY
+      - uses: actions/checkout@v4
+        if: steps.slot.outputs.due == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        if: steps.slot.outputs.due == 'true'
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        if: steps.slot.outputs.due == 'true'
+        with:
+          node-version: '22'
+      - name: Install and run offline Python regression suite
+        if: steps.slot.outputs.due == 'true'
+        run: |
+          python -m pip install -r requirements.txt -r requirements-v2.txt
+          python -m pytest -m 'not legacy_db' -q
+      - name: Restore, qualify, verify remote archive and promote recovery only
+        if: steps.slot.outputs.due == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          V2_ARTIFACT_DATA_APPROVED: ${{ vars.V2_ARTIFACT_DATA_APPROVED }}
+          V2_RUNNER_BUDGET_APPROVED: ${{ vars.V2_RUNNER_BUDGET_APPROVED }}
+          V2_ROLLBACK_TESTED: ${{ vars.V2_ROLLBACK_TESTED }}
+          V2_DURABLE_RESTORE_TESTED: ${{ vars.V2_DURABLE_RESTORE_TESTED }}
+          V2_RELEASE_RESTORE_APPROVED: ${{ vars.V2_RELEASE_RESTORE_APPROVED }}
+          V2_WEEKLY_RECOVERY_APPROVED: ${{ vars.V2_WEEKLY_RECOVERY_APPROVED }}
+          V2_REMOTE_PROMOTION_APPROVED: ${{ vars.V2_REMOTE_PROMOTION_APPROVED }}
+          V2_REMOTE_RECOVERY_MAX_BYTES: ${{ vars.V2_REMOTE_RECOVERY_MAX_BYTES }}
+        shell: bash
+        run: |
+          mkdir -p .review
+          python -m pipeline.v2.hosted_recovery run --trigger "$TRIGGER" --apply
+      # No Pages permission, deployment, force-push, release deletion or artifact upload.

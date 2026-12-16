@@ -2,6 +2,8 @@ from typing import Any
 
 import pandas as pd
 
+from pipeline.transform.validate import race_entry_numbers
+
 RESULT_COLUMN_MAP = {
     "DriverNumber": "driver_number",
     "Abbreviation": "driver_code",
@@ -59,6 +61,12 @@ def transform_results(
         metadata["session_name"],
     )
 
+    # Check raw entry evidence before numeric coercion or duplicate removal.
+    clean_results["driver_code"] = (
+        clean_results["driver_code"].astype("string").str.strip().str.upper()
+    )
+    race_entry_numbers(clean_results, roster=True)
+
     clean_results["driver_number"] = pd.to_numeric(
         clean_results["driver_number"],
         errors="coerce",
@@ -92,15 +100,6 @@ def transform_results(
         clean_results[column] = clean_results[column].astype("string").str.strip()
 
     clean_results["driver_code"] = clean_results["driver_code"].str.upper()
-
-    clean_results = clean_results.drop_duplicates(
-        subset=[
-            "season",
-            "round_number",
-            "session_name",
-            "driver_code",
-        ]
-    )
 
     clean_results = clean_results.sort_values(
         by="finish_position",

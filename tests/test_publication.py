@@ -77,3 +77,17 @@ def test_results_only(warehouse, tmp_path):
     events = json.loads((path / "events.json").read_text())
     assert events[0]["timing_status"] == "results-only"
     assert json.loads((path / "races/2025-01-race/laps.json").read_text()) == []
+
+
+def test_weekly_roundtrip_and_tamper(warehouse, tmp_path):
+    from pipeline.v2.operations import EASTERN, run
+    from pipeline.v2.weekly_gate import restore, seal
+
+    now = datetime(2025, 2, 3, 6, tzinfo=EASTERN)
+    assert run(tmp_path, "manual", now, refresh=lambda *_: 0) == "success"
+    seal(tmp_path)
+    restore(tmp_path)
+    assert run(tmp_path, "0 11 * * 1,2", now) == "skipped"
+    warehouse.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="checksum"):
+        restore(tmp_path)

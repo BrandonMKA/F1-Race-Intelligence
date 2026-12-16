@@ -13,6 +13,8 @@ from pathlib import Path
 
 import duckdb
 
+from pipeline.v2.cold_storage import materialized, restore_hot
+from pipeline.v2.reviewed_sessions import expected_session
 from pipeline.v2.warehouse import DEFAULT_DB
 
 TARGET = 250_000_000
@@ -121,6 +123,11 @@ def coverage(laps):
 
 
 def verify(path, limit=LIMIT):
+    with materialized(path) as source:
+        return _verify_hot(source, limit)
+
+
+def _verify_hot(path, limit=LIMIT):
     path = Path(path)
     manifest = json.loads((path / "manifest.json").read_text())
     files = manifest["files"]
@@ -229,6 +236,20 @@ def build(db_path, output, *, limit=LIMIT):
                     coverage=coverage(laps),
                     timing_status="lap-timing" if laps else "results-only",
                 )
+                if (
+                    session["source"] == "legacy-postgresql"
+                    and session["source_detail"]
+                ):
+                    detail = json.loads(session["source_detail"])
+                    if "entry_review" in detail:
+                        from pipeline.v2.reconciliation_preview import (
+                            apply_entry_numbers,
+                        )
+
+                        event["session_date"] = encode(event["session_date"])
+                        apply_entry_numbers(event, results, detail["entry_review"])
+                if session_key := expected_session(event):
+                    event["entry_session_key"] = session_key
                 events.append(event)
                 prefix = f"races/{event_id}"
                 write(
@@ -253,6 +274,7 @@ def build(db_path, output, *, limit=LIMIT):
         target = output / manifest["snapshot_id"]
         if target.exists():
             total = verify(target, limit)
+            restore_hot(target, validate=lambda path: verify(path, limit))
             shutil.rmtree(stage)
         else:
             os.rename(stage, target)

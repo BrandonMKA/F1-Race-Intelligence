@@ -29,7 +29,7 @@ function buildPositionData(laps, selectedDriverCodes) {
     const lapNumber = Number(lap.lap_number);
 
     if (
-      !Number.isFinite(position) ||
+      !Number.isFinite(position) || position <= 0 ||
       !Number.isFinite(lapNumber)
     ) {
       continue;
@@ -67,9 +67,9 @@ export default function RacePositionChart({
         </div>
       </div>
 
-      {selectedDriverCodes.length === 0 ? (
+      {chartData.length === 0 ? (
         <div className="chart-empty-state">
-          Select at least one driver to view race positions.
+          No observed race positions for selected drivers.
         </div>
       ) : (
         <div className="chart-container">
@@ -96,7 +96,7 @@ export default function RacePositionChart({
 
               <YAxis
                 reversed
-                domain={[1, 20]}
+                domain={[1, Math.max(20, ...laps.map(lap => Number(lap.position) || 0))]}
                 allowDecimals={false}
                 tickLine={false}
                 axisLine={false}
@@ -121,7 +121,7 @@ export default function RacePositionChart({
                   stroke={chartColors[index % chartColors.length]}
                   strokeWidth={2}
                   dot={false}
-                  connectNulls
+                  connectNulls={false}
                   isAnimationActive={false}
                 />
               ))}

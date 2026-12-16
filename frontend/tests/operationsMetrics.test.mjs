@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {archiveHealth,fields} from '../src/utils/operationsMetrics.mjs';
+const event=(round,laps)=>({event_id:`2026-${round}-race`,season:2026,round_number:round,source:'fixture',result_count:2,lap_count:laps,coverage:Object.fromEntries(fields.map(f=>[f,laps]))});
+const manifest=n=>({race_count:n,files:{'events.json':{bytes:100}}});
+test('counts and missing rounds',()=>{const h=archiveHealth([event(1,3),event(3,0)],manifest(2));assert.equal(h.laps,3);assert.equal(h.timing,1);assert.equal(h.results,4);assert.deepEqual(h.seasons[0].gaps,[2]);assert.equal(h.counts.position,3);assert.equal(h.bytes,100)});
+test('reject duplicate races',()=>assert.throws(()=>archiveHealth([event(1,2),event(1,2)],manifest(2))));
+test('reject invalid coverage',()=>{const e=event(1,2);e.coverage.position=3;assert.throws(()=>archiveHealth([e],manifest(1)))});
+test('results only is not full coverage',()=>{const h=archiveHealth([event(1,0)],manifest(1));assert.equal(h.timing,0);assert.equal(h.laps,0)});
+test('storage warning',()=>{const m=manifest(1);m.files['events.json'].bytes=350e6;assert.equal(archiveHealth([event(1,1)],m).budget,'Warning')});

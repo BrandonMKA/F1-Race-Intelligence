@@ -1,0 +1,64 @@
+# INACTIVE: outside .github/workflows. Review owner approvals before activation.
+name: V2 approved Pages artifact producer (draft)
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        required: true
+        type: string
+      transport_sha256:
+        required: true
+        type: string
+      candidate_sha256:
+        required: true
+        type: string
+permissions: {}
+concurrency:
+  group: f1-v2-pages-artifact
+  cancel-in-progress: false
+jobs:
+  verify:
+    if: >-
+      github.ref_name == github.event.repository.default_branch &&
+      vars.V2_WEBSITE_DISTRIBUTION_APPROVED == 'true' &&
+      vars.V2_ARTIFACT_DATA_APPROVED == 'true' &&
+      vars.V2_RUNNER_BUDGET_APPROVED == 'true' &&
+      vars.V2_ROLLBACK_TESTED == 'true' &&
+      vars.V2_PAGES_APPROVED_SHA256 == inputs.candidate_sha256 &&
+      vars.V2_PAGES_TRANSPORT_SHA256 == inputs.transport_sha256 &&
+      vars.V2_PAGES_DOSSIER_SHA256 != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Download and verify exact separately approved website package
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.release_tag }}
+          TRANSPORT: ${{ inputs.transport_sha256 }}
+          CANDIDATE: ${{ inputs.candidate_sha256 }}
+          DOSSIER: ${{ vars.V2_PAGES_DOSSIER_SHA256 }}
+        run: |
+          set -euo pipefail
+          [[ "$TAG" == "v2-site-$TRANSPORT" && "$TRANSPORT" =~ ^[0-9a-f]{64}$ && "$CANDIDATE" =~ ^[0-9a-f]{64}$ && "$DOSSIER" =~ ^[0-9a-f]{64}$ ]]
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern candidate.zip --output "$RUNNER_TEMP/candidate.zip"
+          python -m pipeline.v2.production_release unpack --apply --asset "$RUNNER_TEMP/candidate.zip" --asset-sha256 "$TRANSPORT" --expected "$CANDIDATE" --dossier-sha256 "$DOSSIER" --output "$RUNNER_TEMP/verified"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-approved-pages-candidate
+          path: ${{ runner.temp }}/verified/site
+          if-no-files-found: error
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        with:
+          name: v2-approved-pages-evidence
+          path: ${{ runner.temp }}/verified/approval.json
+          if-no-files-found: error
+          retention-days: 7

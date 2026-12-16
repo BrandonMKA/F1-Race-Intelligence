@@ -1,5 +1,5 @@
 # Operations and contribution runbook (design)
-Status: planned; exact commands and links to be filled from tested implementation, not guessed.
+See [Phase 9 archive review](PHASE_9.md) and [weekly operations](OPERATIONS.md) for tested offline checks and activation gates.
 ## Routine
 Monday refresh targets 06:00 Eastern; Tuesday recovery if prior run failed; manual dispatch for backfills or corrections. Inspect Actions logs, source coverage, last success, schema and size report. No new race is valid; record successful check separately from last data change.
 ## Failure handling
@@ -23,3 +23,8 @@ Read requirements and roadmap; branch per work package; run fixture tests and re
 - Billing and security settings verified
 - Portfolio link tested
 - Previous services retired only after parity and backup confirmation
+
+## Rolling window and cleanup
+Follow [rolling delivery and retention](ROLLING_DELIVERY.md) before qualification. Run `.venv/bin/python -m pipeline.v2.retention` for read-only JSON. Never clean up on a failed refresh. Preserve the current validated snapshot and two known-good predecessors. Public detail rotation creates a new candidate and keeps the local archive intact.
+
+See [weekly operations](OPERATIONS.md) for the sealed checkpoint and recovery commands and [closeout qualification](CLOSEOUT_QUALIFICATION.md) for the browser procedure and conditional service retirement sequence. Keep activation disabled until the missing races, rights, budget and recovery gates are resolved.

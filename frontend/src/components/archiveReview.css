@@ -1,0 +1,67 @@
+.review header,
+.review-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.review h2 {
+  margin: 6px 0;
+}
+.review-status {
+  margin: 18px 0;
+}
+.review button {
+  cursor: pointer;
+  font: 600 13px var(--mono);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  padding: 12px;
+  color: var(--text);
+}
+.review-status button {
+  flex: 1;
+  text-align: left;
+  min-width: 120px;
+  align-self: stretch;
+}
+.review-status b {
+  display: block;
+  font-size: 28px;
+  margin-bottom: 6px;
+}
+.review button:hover,
+.review button[aria-pressed='true'] {
+  border-color: var(--timing);
+}
+.review-status button:first-child b {
+  color: var(--timing);
+}
+.review-status button:nth-child(2) b {
+  color: var(--accent);
+}
+.review .ops-split > div {
+  min-width: 0;
+}
+.review .ops-meter > div:first-child {
+  flex-wrap: wrap;
+}
+.review summary {
+  cursor: pointer;
+}
+.review details {
+  max-width: 190px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.review .table-wrapper {
+  max-height: 398px;
+}
+.ops-page {
+  grid-template-columns: minmax(0, 1fr);
+}
+.review td,
+.review th {
+  white-space: nowrap;
+}

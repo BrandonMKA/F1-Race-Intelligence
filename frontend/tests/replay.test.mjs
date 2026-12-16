@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {buildReplay,stepLap} from '../src/utils/replay.mjs';
+const results=[{driver_code:'AAA'},{driver_code:'BBB'}];
+const row=(driver_code,lap_number,position)=>({driver_code,lap_number,position});
+test('positions and changes use observed adjacent laps',()=>{const m=buildReplay(results,[row('AAA',1,2),row('AAA',2,1),row('BBB',1,1),row('BBB',2,2)]);assert.equal(m.frames[1].rows[0].gain,1);assert.equal(m.frames[1].rows[1].gain,-1);});
+test('missing laps are not carried forward',()=>{const m=buildReplay(results,[row('AAA',1,2),row('AAA',3,1)]);assert.equal(m.frames[1].known,0);assert.equal(m.frames[2].rows[0].gain,null);});
+test('null and zero positions remain unavailable',()=>{const m=buildReplay(results,[row('AAA',1,null),row('BBB',1,0)]);assert.equal(m.frames[0].known,0);});
+test('duplicates fail closed',()=>assert.throws(()=>buildReplay(results,[row('AAA',1,1),row('AAA',1,2)]),/Duplicate/));
+test('empty coverage and bounded playback',()=>{assert.equal(buildReplay(results,[]).last,0);assert.equal(stepLap(5,5),5);assert.equal(stepLap(1,5,-1),1);});
+test('equal ranks retained rather than invented ordering',()=>{const m=buildReplay(results,[row('AAA',1,1),row('BBB',1,1)]);assert.deepEqual(m.frames[0].rows.map(r=>r.position),[1,1]);});

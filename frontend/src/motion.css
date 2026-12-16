@@ -1,0 +1,23 @@
+/* Original motorsport interface, layered over retained dashboard styles. */
+:root { --accent:#b9212c; --background:#f5f4f1; --surface:#fff; --border:#deddd8; }
+:root[data-theme="dark"] { --accent:#ff5963; --background:#0b0d11; --surface:#141820; --border:#2b303a; --text-muted:#b3bac7; }
+.app-shell { width:min(1440px, calc(100% - 64px)); }
+.site-header { min-height:76px; position:relative; }
+.brand-icon { transform:skew(-9deg); border-radius:3px; }
+.brand-mark strong { letter-spacing:.04em; text-transform:uppercase; }
+.page-hero, .event-header { position:relative; isolation:isolate; overflow:hidden; border-radius:8px; }
+.page-hero::before { content:""; position:absolute; inset:0; z-index:-1; pointer-events:none; background:repeating-linear-gradient(118deg, transparent 0 90px, #aab4cc0c 91px 93px); }
+.page-hero h1 { font-weight:850; letter-spacing:-.065em; }
+.route-stage { animation:route-in 340ms cubic-bezier(.2,.8,.2,1) both; }
+@keyframes route-in { from {opacity:0; transform:translateY(10px)} to {opacity:1; transform:translateY(0)} }
+.season-card,.race-card,.theme-toggle,.driver-filter { transition:transform 180ms ease, border-color 180ms ease, background-color 180ms ease; }
+@media (hover:hover) { .season-card:hover,.race-card:hover { transform:translateY(-3px); border-color:var(--accent); } }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px; }
+.snapshot-strip { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; padding:12px 0; font-size:.78rem; color:var(--text-muted); border-bottom:1px solid var(--border); }
+.snapshot-strip strong { color:var(--text); }
+.coverage-note { border-left:3px solid var(--accent); padding:12px 16px; margin:18px 0; background:var(--surface); color:var(--text-muted); font-size:.85rem; }
+.site-footer { margin-top:64px; padding:24px 0; border-top:1px solid var(--border); color:var(--text-muted); font-size:.8rem; }
+.skip-link { position:absolute; left:16px; top:-100px; z-index:20; background:var(--surface); padding:12px; }
+.skip-link:focus { top:8px; }
+@media(max-width:640px) { .app-shell { width:calc(100% - 28px); } .site-header { gap:12px; } .brand-mark small { display:none; } }
+@media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }

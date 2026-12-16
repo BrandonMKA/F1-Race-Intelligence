@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Race Intelligence | Engineering portfolio</title>
+<link rel="stylesheet" href="./portfolio.css">
+<script type="module" src="./portfolio.mjs"></script>
+</head>
+<body>
+<header><a href="#main">Race Intelligence</a><nav><a href="#architecture">Architecture</a><a href="#strategy">Strategy</a><a href="#archive">Research</a></nav></header>
+<main id="main">
+<section class="hero"><p class="eyebrow">Data engineering · Motorsport research</p><h1>From raw timing<br>to race intelligence.</h1><p>A local-first analytics system designed around verifiable data, reproducible analysis and recoverable updates.</p><a class="cta" href="#architecture">Explore the system</a></section>
+<section id="architecture"><p class="eyebrow">System design</p><h2>One pipeline, isolated delivery.</h2><div class="stages"><article><h3>Acquire</h3><p>Provider adapters normalize event identity, timing units and driver records.</p></article><article><h3>Validate</h3><p>Transactional DuckDB storage rejects inconsistent or incomplete updates.</p></article><article><h3>Package</h3><p>Checksummed snapshots and compressed detail separate storage from delivery.</p></article><article><h3>Recover</h3><p>Last-good generations support rollback and scheduled retry. Real recovery data is not included here.</p></article></div></section>
+<section id="strategy"><p class="eyebrow">Illustrative simulation · fictional assumptions</p><h2>Explore a pit-stop decision.</h2><p>Run the project's deterministic strategy engine on invented inputs. This is not a recorded race, forecast or recommendation.</p><div class="panel"><label for="pit">First stop, lap <output id="pit-value">20</output></label><input id="pit" type="range" min="5" max="45" value="20"><label for="loss">Pit loss, seconds <output id="loss-value">23</output></label><input id="loss" type="range" min="10" max="40" value="23"><div class="metrics"><div><small>Modeled total</small><strong id="total">—</strong></div><div><small>Best modeled stop</small><strong id="best">—</strong></div><div><small>Time above best</small><strong id="delta">—</strong></div></div><canvas id="window" width="720" height="230" aria-label="Modeled total time across possible pit laps" role="img"></canvas><p id="chart-description" aria-live="polite"></p></div></section>
+<section id="archive"><p class="eyebrow">Scoped publication</p><h2>Historical research.</h2><p id="archive-status" role="status">Checking the isolated data package…</p><div id="research" hidden><label for="race">Race</label><select id="race"></select><p id="credit"></p><div class="table-wrap"><table><thead><tr><th scope="col">Finish</th><th scope="col">Driver code</th><th scope="col">Points</th></tr></thead><tbody id="results"></tbody></table></div><div id="pace" hidden><label for="driver">Lap-time trace</label><select id="driver"></select><canvas id="lap-chart" width="720" height="230" role="img" aria-label="Lap time line chart"></canvas><p id="lap-description"></p><details><summary>Read lap times as a table</summary><div class="table-wrap"><table><thead><tr><th scope="col">Lap</th><th scope="col">Time (s)</th></tr></thead><tbody id="lap-table"></tbody></table></div></details></div></div></section>
+</main>
+<footer>Independent engineering portfolio. Unofficial; no affiliation with any racing series. Real telemetry, replay, trained models and recovery archives are not served by this profile.</footer>
+</body>
+</html>

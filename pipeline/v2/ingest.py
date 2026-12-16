@@ -140,7 +140,9 @@ def import_legacy(db, path):
             )
             results = old.execute(
                 """
-                SELECT d.driver_code, d.driver_number, d.first_name, d.last_name,
+                -- Shared dim_driver numbers are not race entry evidence.
+                SELECT d.driver_code, NULL::INTEGER AS driver_number,
+                       d.first_name, d.last_name,
                        d.full_name, c.constructor_name, r.grid_position,
                        r.finish_position, r.points, r.status
                 FROM fact_result r JOIN dim_driver d USING (driver_id)

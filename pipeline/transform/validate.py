@@ -153,3 +153,48 @@ def raise_for_validation_errors(
     formatted_errors = "\n".join(f"- {error}" for error in errors)
 
     raise DataValidationError(f"{dataset_name} failed validation:\n{formatted_errors}")
+
+
+def race_entry_numbers(frame: pd.DataFrame, *, roster: bool) -> dict[str, int]:
+    """Validate numbers within one race, never across seasons or sessions.
+
+    Unknown numbers are not evidence. A known number must identify exactly one
+    driver code, and a driver code must not have conflicting known numbers.
+    """
+    from decimal import Decimal, InvalidOperation
+
+    by_code: dict[str, int] = {}
+    by_number: dict[int, str] = {}
+    if "driver_number" not in frame:
+        return by_code
+    if roster and frame["driver_code"].duplicated().any():
+        raise DataValidationError("Duplicate race driver code")
+    for code, value in frame[["driver_code", "driver_number"]].itertuples(
+        index=False, name=None
+    ):
+        if pd.isna(value):
+            continue
+        try:
+            number = Decimal(str(value))
+        except InvalidOperation as exc:
+            raise DataValidationError("Invalid race driver number") from exc
+        if not number.is_finite() or number < 0 or number != number.to_integral_value():
+            raise DataValidationError("Invalid race driver number")
+        if not isinstance(code, str) or not code:
+            raise DataValidationError("Missing race driver code for known number")
+        entry = int(number)
+        if by_code.get(code, entry) != entry:
+            raise DataValidationError("Conflicting numbers for race driver code")
+        if by_number.get(entry, code) != code:
+            raise DataValidationError("Duplicate race driver number")
+        by_code[code] = entry
+        by_number[entry] = code
+    return by_code
+
+
+def validate_race_entries(results: pd.DataFrame, laps: pd.DataFrame) -> None:
+    """Check available lap number evidence before dropping it from the warehouse."""
+    roster = race_entry_numbers(results, roster=True)
+    for code, number in race_entry_numbers(laps, roster=False).items():
+        if roster.get(code) != number:
+            raise DataValidationError("Lap driver number does not match race entry")

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 460" fill="none">
+<defs>
+ <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#818b98"/><stop offset=".22" stop-color="#353e4b"/><stop offset=".48" stop-color="#131820"/><stop offset=".76" stop-color="#333c48"/><stop offset="1" stop-color="#10141a"/></linearGradient>
+ <linearGradient id="red" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#ff777f"/><stop offset=".32" stop-color="#df253d"/><stop offset=".75" stop-color="#790f21"/><stop offset="1" stop-color="#280911"/></linearGradient>
+ <linearGradient id="rubber" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#343842"/><stop offset=".22" stop-color="#16191e"/><stop offset=".8" stop-color="#08090c"/><stop offset="1" stop-color="#30343b"/></linearGradient>
+ <linearGradient id="carbon"><stop stop-color="#090b0e"/><stop offset=".5" stop-color="#3a424b"/><stop offset="1" stop-color="#10131a"/></linearGradient>
+ <radialGradient id="light"><stop stop-color="#e52c42" stop-opacity=".18"/><stop offset="1" stop-color="#e52c42" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="12"/></filter>
+ <g id="wheel"><rect x="-37" y="-47" width="74" height="94" rx="19" fill="url(#rubber)" stroke="#3b4149"/><rect x="-32" y="-43" width="64" height="86" rx="15" stroke="#666d76" stroke-opacity=".22"/><path d="M-30 -35 Q-33 0 -30 35 M30 -35 Q33 0 30 35" stroke="#666c75" stroke-opacity=".35"/><path d="M-20 -42H20 M-20 42H20" stroke="#c62d3b" stroke-width="2" opacity=".8"/></g>
+</defs>
+<ellipse cx="400" cy="245" rx="325" ry="205" fill="url(#light)"/>
+<g transform="translate(374 229) rotate(-27)">
+ <ellipse cx="3" cy="14" rx="275" ry="111" fill="#000" opacity=".7" filter="url(#blur)"/>
+ <!-- floor and diffuser -->
+ <path d="M-177 -66 L-120 -88 -22 -79 65 -54 135 -38 173 -37 173 37 135 38 65 54 -22 79 -120 88 -177 66Z" fill="url(#carbon)" stroke="#515964"/>
+ <path d="M-177 -59 -225 -45 -225 45 -177 59Z" fill="#11151b" stroke="#444b57"/>
+ <path d="M-213 -34H-174 M-213 -17H-174 M-213 0H-174 M-213 17H-174 M-213 34H-174" stroke="#59616b" stroke-width="3"/>
+ <!-- suspension wishbones -->
+ <g stroke="#77818d" stroke-width="5" stroke-linejoin="round"><path d="M-158 -17 -191 -89 -103 -30 M-158 17 -191 89 -103 30 M114 -12 171 -87 190 -14 M114 12 171 87 190 14"/></g>
+ <g stroke="#15191e" stroke-width="2"><path d="M-158 -17 -191 -89 -103 -30 M-158 17 -191 89 -103 30 M114 -12 171 -87 190 -14 M114 12 171 87 190 14"/></g>
+ <use href="#wheel" transform="translate(-168 -93) scale(1.16 .98)"/><use href="#wheel" transform="translate(-168 93) scale(1.16 .98)"/>
+ <use href="#wheel" transform="translate(164 -92) scale(.92 .9)"/><use href="#wheel" transform="translate(164 92) scale(.92 .9)"/>
+ <!-- rear wing -->
+ <path d="M-236 -90H-207L-198 -70V70L-207 90H-236Z" fill="url(#carbon)" stroke="#68717d"/>
+ <path d="M-243 -85H-230V85H-243Z M-208 -85H-199V85H-208Z" fill="url(#red)"/>
+ <path d="M-243 -90H-192V-82H-243Z M-243 82H-192V90H-243Z" fill="#313943" stroke="#737d89"/>
+ <!-- engine cover, sidepods, narrow nose -->
+ <path d="M-220 -15 Q-175 -23 -139 -30 L-92 -51 Q-65 -71 -10 -65 Q30 -61 61 -35 L94 -18 223 -8 237 0 223 8 94 18 61 35 Q30 61 -10 65 Q-65 71 -92 51 L-139 30 Q-175 23 -220 15Z" fill="url(#body)" stroke="#77818e" stroke-width="1.5"/>
+ <path d="M-128 -28 Q-84 -66 -19 -59 Q15 -58 48 -38 L17 -27 Q-35 -40 -73 -24Z M-128 28 Q-84 66 -19 59 Q15 58 48 38 L17 27 Q-35 40 -73 24Z" fill="url(#red)" stroke="#e74d5c" stroke-opacity=".45"/>
+ <path d="M-12 -54 Q20 -56 41 -38 L25 -32 -4 -37Z M-12 54 Q20 56 41 38 L25 32 -4 37Z" fill="#080b10" stroke="#747d89"/>
+ <path d="M-202 -5 Q-141 -14 -98 -20 L-57 -13 15 -12 91 -8 225 -3 233 0 225 3 91 8 15 12 -57 13 -98 20 Q-141 14 -202 5Z" fill="url(#red)"/>
+ <!-- airbox and cockpit -->
+ <ellipse cx="-47" cy="0" rx="24" ry="17" fill="#090c11" stroke="#87919e" stroke-width="2"/><ellipse cx="-48" cy="0" rx="11" ry="8" fill="#303a45"/>
+ <path d="M-24 -23 Q7 -31 37 -20 Q63 -10 62 0 Q63 10 37 20 Q7 31 -24 23 Q-39 0 -24 -23Z" fill="#06080b" stroke="#737d8a" stroke-width="2"/>
+ <ellipse cx="-7" cy="0" rx="14" ry="13" fill="#b7c0cc" stroke="#424b58"/><path d="M-14 -10Q-3 -14 4 -7L4 7Q-3 14 -14 10" fill="#343e4a"/>
+ <path d="M-23 -22 Q15 -31 48 -14 Q58 -8 58 0 Q58 8 48 14 Q15 31 -23 22 M58 0H24" stroke="#0a0c0f" stroke-width="9" stroke-linecap="round"/><path d="M-23 -22 Q15 -31 48 -14 Q58 -8 58 0 Q58 8 48 14 Q15 31 -23 22 M58 0H24" stroke="#7d8794" stroke-width="2.3" stroke-linecap="round"/>
+ <!-- mirrors and front wing multi-element planes -->
+ <path d="M37 -25 49 -41H63 M37 25 49 41H63" stroke="#a3abb7" stroke-width="3"/><rect x="53" y="-46" width="19" height="8" rx="3" fill="url(#red)"/><rect x="53" y="38" width="19" height="8" rx="3" fill="url(#red)"/>
+ <path d="M218 -14 206 -90 246 -88 260 -60 246 -12 246 12 260 60 246 88 206 90 218 14Z" fill="url(#carbon)" stroke="#747e8b"/>
+ <path d="M214 -81 235 -77 248 -58 233 -16 M214 81 235 77 248 58 233 16" stroke="#a0a9b5" stroke-width="3"/><path d="M239 -84 256 -66 257 -51 M239 84 256 66 257 51" stroke="#ef3f51" stroke-width="5"/>
+ <path d="M203 -92H247L260 -84H203Z M203 92H247L260 84H203Z" fill="url(#red)" stroke="#c64a58"/>
+ <path d="M76 -10 210 -5 M76 10 210 5" stroke="#adb5bf" stroke-opacity=".55"/>
+ <path d="M-100 -67 -50 -73 10 -68 M-100 67 -50 73 10 68" stroke="#c9d0d9" stroke-opacity=".38"/>
+</g>
+</svg>

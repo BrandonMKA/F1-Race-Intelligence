@@ -148,13 +148,15 @@ def test_legacy_import_is_repeatable(db, tmp_path):
             INSERT INTO dim_event
                 (event_id, season, round_number, event_name, session_name)
                 VALUES (17, 2025, 1, 'Fixture', 'Race');
-            INSERT INTO dim_driver (driver_id, driver_code) VALUES (5, 'ABC');
+            INSERT INTO dim_driver (driver_id, driver_code, driver_number)
+                VALUES (5, 'ABC', 44);
             INSERT INTO fact_result (result_id, event_id, driver_id, points)
                 VALUES (9, 17, 5, 25);
             INSERT INTO fact_lap (lap_id, event_id, driver_id, lap_number)
                 VALUES (12, 17, 5, 1);
         """)
     assert import_legacy(db, path) == {17: "inserted"}
+    assert db.execute("SELECT driver_number FROM race_result").fetchone() == (None,)
     assert import_legacy(db, path) == {17: "skipped-existing"}
     assert db.execute("SELECT source FROM race_session").fetchone() == (
         "legacy-postgresql",
@@ -266,3 +268,25 @@ def test_v1_migration_preserves_rows(tmp_path):
             "SELECT digest, source_detail FROM race_session"
         ).fetchone() == ("digest", None)
         assert conn.execute("SELECT count(*) FROM race_result").fetchone() == (1,)
+
+
+def test_race_numbers_change_across_seasons_and_rounds(db):
+    for season, rnd, number in [(2025, 1, 4), (2026, 1, 1), (2026, 2, 4)]:
+        results, laps, meta = fixture(season, rnd)
+        results["driver_number"] = number
+        laps["driver_number"] = number
+        assert replace_race(db, results, laps, meta, source="fixture") == "inserted"
+    assert db.execute(
+        "SELECT season, round_number, driver_number FROM race_result "
+        "ORDER BY season, round_number"
+    ).fetchall() == [(2025, 1, 4), (2026, 1, 1), (2026, 2, 4)]
+
+
+def test_conflicting_lap_number_preserves_existing_race(db):
+    results, laps, meta = fixture()
+    replace_race(db, results, laps, meta, source="fixture")
+    before = db.execute("SELECT digest FROM race_session").fetchone()
+    laps["driver_number"] = 1
+    with pytest.raises(ValueError, match="does not match"):
+        replace_race(db, results, laps, meta, source="fixture")
+    assert db.execute("SELECT digest FROM race_session").fetchone() == before

@@ -61,9 +61,9 @@ export default function StintStrategyChart({
         </div>
       </div>
 
-      {selectedDriverCodes.length === 0 ? (
+      {filteredStints.length === 0 ? (
         <div className="chart-empty-state">
-          Select drivers to compare their tire strategies.
+          No observed tire stints for selected drivers.
         </div>
       ) : (
         <div className="stint-chart">

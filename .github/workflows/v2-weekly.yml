@@ -1,10 +1,14 @@
 name: V2 weekly data candidate
 on:
   schedule:
-    - cron: '17 10 * * 1,2'
-    - cron: '17 11 * * 1,2'
+    - cron: '0 10 * * 1,2'
+    - cron: '0 11 * * 1,2'
   workflow_dispatch:
     inputs:
+      bootstrap:
+        description: 'Initialize an empty candidate only after confirming no retained state is needed'
+        type: boolean
+        default: false
       season:
         description: 'Optional season (blank = current Eastern year)'
         required: false
@@ -18,7 +22,7 @@ concurrency:
 jobs:
   candidate:
     # Explicit approval is required for storing any data in public artifacts.
-    if: github.ref_name == github.event.repository.default_branch && vars.V2_ARTIFACT_DATA_APPROVED == 'true'
+    if: github.ref_name == github.event.repository.default_branch && vars.V2_ARTIFACT_DATA_APPROVED == 'true' && vars.V2_RUNNER_BUDGET_APPROVED == 'true' && vars.V2_ROLLBACK_TESTED == 'true' && vars.V2_DURABLE_RESTORE_TESTED == 'true' && vars.V2_DETAIL_RUN_ID != '' && vars.V2_DETAIL_SHA256 != ''
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -26,6 +30,7 @@ jobs:
       GH_REPO: ${{ github.repository }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
       TRIGGER: ${{ github.event.schedule || 'manual' }}
+      BOOTSTRAP: ${{ github.event_name == 'workflow_dispatch' && inputs.bootstrap }}
       SEASON: ${{ inputs.season }}
     steps:
       - uses: actions/checkout@v4
@@ -41,46 +46,90 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          mkdir -p local-data
+          mkdir -p weekly-state
           runs=$(gh run list --workflow v2-weekly.yml --branch "$DEFAULT_BRANCH" --status success --limit 30 --json databaseId --jq '.[].databaseId')
           for run_id in $runs; do
             count=$(gh api "repos/$GH_REPO/actions/runs/$run_id/artifacts" --jq '[.artifacts[] | select(.name == "v2-approved-state" and .expired == false)] | length')
             if [ "$count" -gt 0 ]; then
-              gh run download "$run_id" --name v2-approved-state --dir local-data
-              test -s local-data/warehouse.duckdb
-              test -s local-data/operations.json
+              gh run download "$run_id" --name v2-approved-state --dir weekly-state
+              test -s weekly-state/warehouse.duckdb
+              test -s weekly-state/operations.json
               echo "Restored state from run $run_id"
               break
             fi
           done
-          if [ ! -f local-data/warehouse.duckdb ]; then
-            echo 'No retained approved state; bootstrapping selected season from providers.'
-          fi
+          args=()
+          if [ "$BOOTSTRAP" = "true" ]; then args+=(--bootstrap); fi
+          python -m pipeline.v2.weekly_gate restore --root weekly-state "${args[@]}"
       - name: Refresh and validate local candidate
         id: refresh
         shell: bash
         run: |
           set -euo pipefail
-          args=(--trigger "$TRIGGER" --provider jolpica)
+          args=(--root weekly-state --trigger "$TRIGGER" --provider jolpica)
           if [ -n "$SEASON" ]; then args+=(--season "$SEASON"); fi
           python -m pipeline.v2.operations "${args[@]}"
-      - name: Enforce state budget
+      - name: Verify integrity, coverage and retention budget
+        if: steps.refresh.outputs.outcome == 'success'
+        run: python -m pipeline.v2.weekly_gate seal --root weekly-state
+      - uses: actions/setup-node@v4
+        if: steps.refresh.outputs.outcome == 'success'
+        with:
+          node-version: '22'
+      - name: Validate approved detail input and prepare relative preloads
+        if: steps.refresh.outputs.outcome == 'success'
+        env:
+          DETAIL_RUN: ${{ vars.V2_DETAIL_RUN_ID }}
+          DETAIL_HASH: ${{ vars.V2_DETAIL_SHA256 }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$DETAIL_RUN" =~ ^[0-9]+$ && "$DETAIL_HASH" =~ ^[0-9a-f]{64}$ ]]
+          gh run download "$DETAIL_RUN" --name v2-approved-detail --dir "$RUNNER_TEMP/approved-detail"
+          python - <<'PYTHON'
+          import os
+          from pathlib import Path
+          from pipeline.v2.weekly_candidate import prepare_runner
+          prepare_runner(Path("weekly-state"), Path(os.environ["RUNNER_TEMP"]) / "approved-detail",
+                         os.environ["DETAIL_HASH"], Path("frontend/public"))
+          PYTHON
+      - name: Verify updated model, approved recordings and restoration
         if: steps.refresh.outputs.outcome == 'success'
         run: |
-          python - <<'PY'
+          npm ci --prefix frontend
+          (cd frontend && node --test tests/*.test.mjs && npm run lint && npm run build)
+          python - <<'PYTHON'
+          import os
           from pathlib import Path
-          size = sum(Path('local-data', name).stat().st_size for name in ('warehouse.duckdb', 'operations.json'))
-          if size > 100_000_000:
-              raise SystemExit(f'Artifact state exceeds 100 MB: {size}')
-          print(f'Artifact state: {size} bytes')
-          PY
+          from pipeline.v2.weekly_candidate import qualify
+          result = qualify(Path("weekly-state"), Path("frontend/dist"), Path(os.environ["RUNNER_TEMP"]) / "approved-detail")
+          detail = result["delivery"]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write(f"Window {detail['seasons']} · {detail['bytes']} bytes · {len(detail['missing_features'])} missing features\n")
+              summary.write(f"Candidate {result['approval_id']}\n")
+          if detail["missing_features"]:
+              raise SystemExit("Incomplete window. Keep prior state.")
+          PYTHON
+      - name: Record candidate freshness
+        if: steps.refresh.outputs.outcome == 'success'
+        run: |
+          python - <<'PYTHON' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+
+          state = json.loads(Path("weekly-state/operations.json").read_text())
+          print("## Verified weekly candidate")
+          for field in ("last_success", "last_snapshot_change", "snapshot_changed", "races", "snapshot_bytes", "snapshot_id"):
+              print(f"- {field} · {state.get(field, 'unknown')}")
+          PYTHON
       - name: Retain approved state (not a Pages deployment)
         if: steps.refresh.outputs.outcome == 'success'
         uses: actions/upload-artifact@v4
         with:
           name: v2-approved-state
           path: |
-            local-data/warehouse.duckdb
-            local-data/operations.json
+            weekly-state/warehouse.duckdb
+            weekly-state/operations.json
+            weekly-state/checkpoint.json
           retention-days: 30
           if-no-files-found: error

@@ -22,6 +22,11 @@ Personal motorsport research tool and public portfolio demonstration. Rich histo
 | R14 | Reliability | Idempotent incremental refresh, bounded retries/timeouts, schema checks, duplicate checks, alerts and explicit stale states |
 | R15 | Browser compatibility | Test current Chrome, Safari, Firefox; deep links and project base path work on Pages |
 | R16 | Animation | Smooth meaningful transitions and replay; no forced scrolling or motion that blocks interaction; reduced-motion equivalent |
+| R17 | Session-specific driver numbers | Driver codes remain independent of race numbers; number changes and reassignment across sessions are supported without global renumbering |
+| R18 | Race entry integrity | Reject contradictory known roster/lap numbers before deduplication or warehouse replacement; preserve unknown legacy numbers and reviewed evidence |
+| R19 | Rolling advanced retention | Rotate only after validated new-season ingestion and approved promotion; physically exclude expired advanced data from new public distributions |
+| R20 | Sustainable local retention | Automatically retire unnecessary expired recordings under an explicitly approved, qualified policy; protect historical analytics, model inputs, unique evidence and current plus two verified predecessors; audit actual reclaimed bytes |
+| R21 | Storage objective | Aim for approximately 1 GB local measured data without destroying required data; retain R06 public budgets |
 ## Feature scope
 Core: season calendar, race results, standings, driver/team profiles, head-to-head, lap pace, tire stints, pit analysis, track maps, race timeline, freshness and provenance.
 Advanced: selected telemetry overlays, corner comparison, animated historical replay, strategy sandbox, qualifying/race probabilities, championship scenarios, backtests, pipeline health and methodology.

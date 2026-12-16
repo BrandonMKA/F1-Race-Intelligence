@@ -1,0 +1,30 @@
+import FullCircuitReplay from './FullCircuitReplay';
+import {useEffect,useMemo,useRef,useState} from 'react';
+import {atTime,projection,tracePath,validateWindow} from '../utils/circuit.mjs';
+import './circuit-replay.css';
+const colors=['#ff5963','#38bdf8','#e8b54a','#a78bfa'];
+function Player({record}){
+  const [time,setTime]=useState(0),[playing,setPlaying]=useState(false),[speed,setSpeed]=useState(1),[focus,setFocus]=useState('');
+  const clock=useRef(0);
+  const project=useMemo(()=>projection(record.traces),[record]);
+  const paths=useMemo(()=>record.traces.map(t=>tracePath(t.points,project)),[record,project]);
+  useEffect(()=>{
+    if(!playing)return;
+    let id,last;
+    function tick(now){if(last!==undefined)clock.current=Math.min(record.duration,clock.current+Math.min(.1,(now-last)/1000)*speed);last=now;setTime(clock.current);if(clock.current>=record.duration)setPlaying(false);else id=requestAnimationFrame(tick);}
+    id=requestAnimationFrame(tick);return()=>cancelAnimationFrame(id);
+  },[playing,speed,record.duration]);
+  function seek(t){setPlaying(false);clock.current=t;setTime(t);}
+  const active=record.traces.map(t=>atTime(t.points,time));
+  return <div className="cr-player"><div className="cr-map"><svg viewBox="0 0 760 440" role="img" aria-label="Approximate recorded circuit coordinates on a common time axis"><defs><pattern id="cr-grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="currentColor" opacity=".09"/></pattern></defs><rect width="760" height="440" fill="url(#cr-grid)"/>{paths.map((d,i)=><path key={record.traces[i].code} d={d} fill="none" stroke={i===0?'var(--text-muted)':colors[i]} opacity={i===0?.65:.2} strokeWidth={i===0?5:2} strokeLinecap="round" strokeLinejoin="round"/>)}{active.map((p,i)=>{if(!p)return null;const [x,y]=project(p);const code=record.traces[i].code;return <g key={code} opacity={!focus||focus===code?1:.35}><circle cx={x} cy={y} r="11" fill={colors[i]} opacity=".25"/><circle cx={x} cy={y} r="5" fill={colors[i]} stroke="white"/><text x={x+12} y={y-9} fill={colors[i]}>{code}</text></g>})}</svg><p>Reference trajectory, not a surveyed circuit outline. Markers interpolate only between samples ≤1 second apart; unavailable markers disappear.</p></div><aside className="cr-drivers"><p className="command-label">SYNCHRONIZED LOCATION</p><strong className="cr-time">{time.toFixed(1)}<small> / {record.duration.toFixed(1)} s</small></strong><p>{active.filter(Boolean).length}/{record.traces.length} markers available</p>{record.traces.map((t,i)=><button type="button" key={t.code} aria-pressed={focus===t.code} onClick={()=>setFocus(focus===t.code?'':t.code)}><i style={{background:colors[i]}}/>{t.code}<span>{active[i]?'On trace':'Unavailable'}</span></button>)}</aside><div className="cr-controls"><button type="button" onClick={()=>seek(0)}>↺ Restart</button><button type="button" onClick={()=>{if(time>=record.duration){clock.current=0;setTime(0);}setPlaying(!playing);}}>{playing?'Ⅱ Pause':'▶ Play'}</button><label>Speed <select value={speed} onChange={e=>setSpeed(Number(e.target.value))}>{[.5,1,2,4].map(v=><option key={v} value={v}>{v}×</option>)}</select></label><label className="cr-slider">Elapsed seconds<input type="range" min="0" max={record.duration} step="0.1" value={time} onChange={e=>seek(Number(e.target.value))}/></label></div></div>;
+}
+function SelectedCircuitReplay({event,results}){
+  const [reference,setReference]=useState(results[0]?.driver_code??'');
+  const [other,setOther]=useState(results[1]?.driver_code??'');
+  const [lap,setLap]=useState(5),[record,setRecord]=useState(null),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
+  const command=`python -m pipeline.v2.circuit --event ${event.event_id} --reference ${reference} ${other&&other!==reference?`--driver ${other} `:''}--lap ${lap}`;
+  async function load(){setBusy(true);setRecord(null);setStatus('');try{if(!import.meta.env.DEV || !event.capabilities?.replay)throw Error('Local research only.');const response=await fetch(`${import.meta.env.BASE_URL}telemetry-local/${event.event_id}/${reference}-circuit-${lap}.json`,{cache:'no-store'});if(!response.ok)throw Error('Acquire the window locally first.');const r=validateWindow(await response.json(),event,reference,lap);if(other&&other!==reference&&!r.traces.some(t=>t.code===other))throw Error('Selected comparison not in saved window; reacquire.');setRecord(r);}catch(e){setStatus(e.message);}finally{setBusy(false);}}
+  return <section className="rp-shell cr-shell"><p className="command-label">REPLAY / CIRCUIT MOTION</p><h2>On-track playback</h2><p>One reference lap defines a common absolute-time window for all drivers, not each driver's separate lap clock.</p><div className="rp-controls"><label>Reference <select disabled={busy} value={reference} onChange={e=>{setReference(e.target.value);setRecord(null);setStatus('');}}>{results.map(r=><option key={r.driver_code}>{r.driver_code}</option>)}</select></label><label>Compare <select disabled={busy} value={other} onChange={e=>{setOther(e.target.value);setRecord(null);setStatus('');}}><option value="">None</option>{results.map(r=><option key={r.driver_code}>{r.driver_code}</option>)}</select></label><label>Reference lap <input disabled={busy} type="number" min="1" max="300" value={lap} onChange={e=>{setLap(Math.max(1,Math.min(300,Math.trunc(Number(e.target.value)||1))));setRecord(null);setStatus('');}}/></label><button type="button" disabled={busy||!reference} onClick={load}>{busy?'Loading…':'Load circuit window'}</button></div><details><summary>Local acquisition command</summary><pre>{command}</pre></details>{status&&<p role="status">{status}</p>}{record?<Player key={`${reference}-${lap}-${record.fetched_at}`} record={record}/>:<div className="cr-placeholder">No circuit window loaded. The lap-based replay remains available above.</div>}</section>;
+}
+
+export default function CircuitReplay({event,results}){return <><FullCircuitReplay key={`${event.event_id}:${event.digest}`} event={event} results={results}/><SelectedCircuitReplay event={event} results={results}/></>;}

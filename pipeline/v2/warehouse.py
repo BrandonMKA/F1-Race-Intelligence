@@ -13,6 +13,7 @@ import pandas as pd
 from pipeline.transform.validate import (
     raise_for_validation_errors,
     validate_laps,
+    validate_race_entries,
     validate_results,
 )
 
@@ -187,6 +188,7 @@ def prepare(results, laps, metadata, *, allow_results_only=False):
         raise ValueError("Lap driver missing from results")
     if not results["driver_code"].str.fullmatch(r"[A-Z0-9]{3}").fillna(False).all():
         raise ValueError("Invalid driver code")
+    validate_race_entries(results, laps)
     # Deterministic order. These are normalized source rows, not raw telemetry.
     result_rows = sorted(rows(results, RESULT_FIELDS), key=lambda row: row[0])
     lap_rows = sorted(rows(laps, LAP_FIELDS), key=lambda row: row[:2])

@@ -1,0 +1,5 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {teams,teamMetrics,lineups,headToHead} from '../src/utils/constructorProfiles.mjs';
+const s=(id,results)=>({event:{event_id:id,season:2025,round_number:1},results});
+test('team races counted once and duplicate summaries ignored',()=>{const a=s('a',[{constructor_name:'Ferrari',points:25,finish_position:1},{constructor_name:'ferrari',points:18,finish_position:2}]);const [t]=teams([a,a]);assert.equal(t.races,1);assert.equal(t.entries,2);assert.equal(t.points,43);assert.equal(t.podiums,2);});
+test('different archived names not merged and unknown points retained',()=>{assert.equal(teams([s('a',[{constructor_name:'A'},{constructor_name:'B'}])]).length,2);assert.equal(teamMetrics([{points:null}]).points,null);});
+test('lineup and paired finishes only',()=>{const a=[{event_id:'1',finish_position:1,full_name:'A'},{event_id:'2',finish_position:3,full_name:'A'}];const b=[{event_id:'1',finish_position:2,full_name:'B'},{event_id:'3',finish_position:1,full_name:'B'}];assert.equal(lineups([...a,...b]).length,2);assert.deepEqual(headToHead(a,b),{wins:1,losses:0,ties:0});});

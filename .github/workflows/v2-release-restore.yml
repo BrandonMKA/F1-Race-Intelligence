@@ -1,0 +1,55 @@
+name: V2 durable release restore rehearsal
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: f1-v2-weekly-data
+  cancel-in-progress: false
+jobs:
+  restore:
+    if: github.ref_name == github.event.repository.default_branch && vars.V2_ARTIFACT_DATA_APPROVED == 'true' && vars.V2_RUNNER_BUDGET_APPROVED == 'true' && vars.V2_RELEASE_RESTORE_APPROVED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RELEASE_TAG: ${{ vars.V2_RECOVERY_RELEASE_TAG }}
+      ASSET_HASH: ${{ vars.V2_RECOVERY_ASSET_SHA256 }}
+      BUNDLE_ID: ${{ vars.V2_RECOVERY_BUNDLE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt -r requirements-v2.txt
+      - name: Restore explicitly pinned release asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v2-recovery-[a-f0-9]{64}$ ]]
+          [[ "$ASSET_HASH" =~ ^[a-f0-9]{64}$ && "$BUNDLE_ID" =~ ^[a-f0-9]{64}$ ]]
+          [[ "$RELEASE_TAG" == "v2-recovery-$BUNDLE_ID" ]]
+          mkdir "$RUNNER_TEMP/v2-release-input"
+          gh release download "$RELEASE_TAG" --pattern recovery.zip --dir "$RUNNER_TEMP/v2-release-input"
+          python -m pipeline.v2.release_transport restore \
+            --asset "$RUNNER_TEMP/v2-release-input/recovery.zip" \
+            --asset-sha256 "$ASSET_HASH" --bundle-id "$BUNDLE_ID" \
+            --output "$RUNNER_TEMP/v2-release-restored"
+      - name: Reconstruct and verify sealed snapshot
+        run: |
+          python - <<'PYTHON'
+          import json, os
+          from pathlib import Path
+          from pipeline.v2.publish import build
+          from pipeline.v2.archive_audit import check_snapshot
+          root = Path(os.environ['RUNNER_TEMP']) / 'v2-release-restored'
+          key = json.loads((root / 'state/checkpoint.json').read_text())['snapshot']
+          result = build(root / 'state/warehouse.duckdb', root / 'snapshots')
+          path = Path(result['path'])
+          if path.name != key:
+              raise SystemExit('Restored snapshot differs from sealed state')
+          check_snapshot(path)
+          print('Pinned release transport and snapshot reconstruction verified.')
+          PYTHON

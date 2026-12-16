@@ -39,7 +39,7 @@ export default function EventHeader({ event }) {
         </article>
 
         <article className="event-stat">
-          <span>Laps</span>
+          <span>Lap records</span>
           <strong>
             {Number(event.lap_count ?? 0).toLocaleString()}
           </strong>
