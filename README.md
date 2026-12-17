@@ -66,6 +66,8 @@ The repository's [Phase 9 audit](docs/v2/PHASE_9.md), dated December 14, 2026, r
 | Maximum observed peak-speed loss | 3 km/h |
 | Target races passing local partition checks at audit time | 8 of 93 |
 
+![Telemetry sampling audit: 3,803,185 original samples and 3,611,172 displayed samples inspected](docs/v2/telemetry-audit.svg)
+
 These are historical review observations, not current coverage or production service guarantees. The peak-speed result does not bound error in other channels. The archive acquisition and final audit are separate workstreams.
 
 ### Model evaluation
